@@ -177,6 +177,10 @@ void EnvInitKTask(void *parameter)
 	}	
 #else
 	CreateMainTask();
+	extern long ShowTask(void);
+ShowTask();
+extern void ShowMemory(void);
+ShowMemory();
 #endif
 #endif
 }
@@ -222,9 +226,9 @@ int XiUOSStartup(void)
 #ifdef KERNEL_COMPONENTS_INIT
 	CreateEnvInitTask();
 #else
- 
 #ifdef TOOL_SHELL
     extern int userShellInit(void);
+	KPrintf("%s %d\n", __func__, __LINE__);
 	userShellInit();
 #endif
 
@@ -237,6 +241,7 @@ extern int InitUserspace(void);
 		CreateMainTask();
 	}	
 #else
+KPrintf("%s %d\n", __func__, __LINE__);
 	CreateMainTask();
 #endif
 #endif
@@ -251,6 +256,9 @@ extern int InitUserspace(void);
     StartWatchdog();
 #endif
 
+KPrintf("%s %d\n", __func__, __LINE__);
+extern long ShowTask(void);
+ShowTask();
 	StartupOsAssign();
     return 0;
 }
