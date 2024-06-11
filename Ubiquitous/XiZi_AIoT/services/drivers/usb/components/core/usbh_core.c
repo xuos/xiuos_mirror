@@ -4,6 +4,7 @@
 #include "usb_log.h"
 #include "usb_list.h"
 #include "usb_util.h"
+#include "usb_mem.h"
 // #include "libserial.h"
 
 int main(){
