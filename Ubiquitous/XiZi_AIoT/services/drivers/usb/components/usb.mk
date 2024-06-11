@@ -25,6 +25,7 @@ INC_DIR = 	-I$(KERNEL_ROOT)/services/drivers/usb/ \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/class/wireless \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/common \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/core \
+		-I$(KERNEL_ROOT)/services/drivers/usb/components/mem \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/osal \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/port \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/port/xhci \

@@ -36,13 +36,13 @@ extern "C"
 #include <stddef.h>
 
 /* ================ USB common Configuration ================ */
-void *usb_hc_malloc(size_t size);
-void usb_hc_free();
-void *usb_hc_malloc_align(size_t align, size_t size);
+// void *usb_hc_malloc(size_t size);
+// void usb_hc_free();
+// void *usb_hc_malloc_align(size_t align, size_t size);
 
-#define usb_malloc(size)                    usb_hc_malloc(size)
-#define usb_free(ptr)                       usb_hc_free(ptr)
-#define usb_align(align, size)              usb_hc_malloc_align(align, size)  
+// #define usb_malloc(size)                    usb_hc_malloc(size)
+// #define usb_free(ptr)                       usb_hc_free(ptr)
+// #define usb_align(align, size)              usb_hc_malloc_align(align, size)  
 
 #ifndef CONFIG_USB_DBG_LEVEL
     #define CONFIG_USB_DBG_LEVEL USB_DBG_ERROR
