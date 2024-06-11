@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 #ifndef USB_UTIL_H_
-#define USB_TIIL_H_
+#define USB_UTIL_H_
 
 #if defined(__CC_ARM)
 #ifndef __USED

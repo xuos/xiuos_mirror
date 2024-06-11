@@ -4,8 +4,8 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-#ifndef USB_ERROR_H_
-#define USB_ERROR_H_
+#ifndef USB_ERRNO_H_
+#define USB_ERRNO_H_
 
 #ifndef CONFIG_USB_ERROR_USE_SYSTEM
 
