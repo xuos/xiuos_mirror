@@ -1,6 +1,16 @@
 #include <libmem.h>
 #include "usb_mem.h"
 
+/*************************************************
+File name: usb_mem.c
+Description: support usb memory management
+Others: take CherryUSB v0.1.2/CherryUSB/port/xhci/usb_hc_xhci.c for references
+                https://github.com/cherry-embedded/CherryUSB/blob/v0.10.2/port/xhci/usb_hc_xhci.c
+History: 
+1. Date: 2024-06-12
+Author: AIIT XUOS Lab
+Modification: re-develop usb_hc_malloc, usb_hc_malloc_align and usb_hc_free functions
+*************************************************/
 
 
 void *usb_hc_malloc(size_t size){

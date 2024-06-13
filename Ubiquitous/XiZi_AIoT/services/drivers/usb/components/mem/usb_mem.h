@@ -2,7 +2,23 @@
  * Copyright (c) 2022, sakumisu
  *
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * 
  */
+
+
+/*************************************************
+File name: usb_mem.h
+Description: support usb memory management
+Others: take CherryUSB v0.10.2/CherryUSB/cherryusb_config_template.h for references
+                https://github.com/cherry-embedded/CherryUSB/blob/v0.10.2/cherryusb_config_template.h
+History: 
+1. Date: 2024-06-12
+Author: AIIT XUOS Lab
+Modification: Use usb_malloc, usb_free and usb_align functions
+*************************************************/
+
+
 #ifndef USB_MEM_H_
 #define USB_MEM_H_
 

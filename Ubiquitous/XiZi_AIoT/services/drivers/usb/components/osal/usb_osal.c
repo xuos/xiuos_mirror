@@ -6,6 +6,7 @@
 
 #include "usb_osal.h"
 #include "libserial.h"
+#include "syscall.h"
 #include "usyscall.h"
 
 
@@ -15,6 +16,13 @@ usb_osal_thread_t usb_osal_thread_create(const char *name, uint32_t stack_size, 
     ret = thread(entry, name, task_param);
 
     return (usb_osal_thread_t)ret;
+}
+
+void usb_osal_thread_delete(usb_osal_thread_t thread){
+    int thread_id;
+    thread_id = (int)thread;
+
+    kill(thread_id);
 }
 
 
