@@ -43,6 +43,7 @@ int usb_osal_mutex_take(usb_osal_mutex_t mutex);
 int usb_osal_mutex_give(usb_osal_mutex_t mutex);
 
 usb_osal_mq_t usb_osal_mq_create(uint32_t max_msgs);
+void usb_osal_mq_delete(usb_osal_mq_t mq);
 int usb_osal_mq_send(usb_osal_mq_t mq, uintptr_t addr);
 int usb_osal_mq_recv(usb_osal_mq_t mq, uintptr_t *addr, uint32_t timeout);
 
@@ -56,14 +57,43 @@ void usb_osal_msleep(uint32_t delay);
  * Defination of the Message queue.
  */
 
- #if 1
+#define MAX_MSG_QUEUE_BUF_SIZE 65535 * 65535
+
 struct osal_msg_queue{
-    uint16_t    msg_size;
-    uint16_t    max_msgs;
-    uint16_t    cur;
-    uint16_t    header;
-    uint16_t    tail;
+    uint16_t            msg_size;
+    uint16_t            max_msgs;
+    uint16_t            cur;
+    uint16_t            header;
+    uint16_t            tail;
+    void                *msg_queue_head;
+    void                *msg_queue_tail;
+    usb_osal_mutex_t    *mutex;
+    uint8_t             *data;
 };
-#endif
+
+typedef struct osal_msg_queue *osal_msg_queue_t;
+
+struct osal_mq_msg_header{
+    uint16_t len;
+};
+
+typedef struct osal_mq_msg_header *osal_mq_msg_header_t;
+
+osal_msg_queue_t osal_mq_create(const char *name,
+                     size_t   msg_size,
+                     size_t   max_msgs,
+                     uint8_t  flag);
+
+void osal_mq_delete(osal_msg_queue_t mq);
+
+int osal_mq_send(osal_msg_queue_t mq, 
+                void *msg,
+                size_t msg_len,
+                uint32_t timeout);
+
+int osal_mq_recv(osal_msg_queue_t mq, 
+                void *msg,
+                size_t msg_len,
+                uint32_t timeout);
 
 #endif
