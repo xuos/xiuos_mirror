@@ -319,3 +319,15 @@ int usb_osal_mq_recv(usb_osal_mq_t mq, uintptr_t *addr, uint32_t timeout){
 int usb_osal_mq_send(usb_osal_mq_t mq, uintptr_t addr){
     return osal_mq_send((osal_msg_queue_t)mq, &addr, sizeof(uintptr_t *), 0);
 }
+
+
+
+size_t usb_osal_enter_critical_section(void){
+    return 0;
+}
+
+
+
+void usb_osal_leave_critical_section(size_t flag){
+    
+}

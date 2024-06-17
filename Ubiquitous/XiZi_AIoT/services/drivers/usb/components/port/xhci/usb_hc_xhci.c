@@ -26,14 +26,69 @@
 
 
 /*************************************************
-File name: usb_hc_xhci.h
+File name: usb_hc_xhci.c
 Description: the xhci functions to dock with the USB core layer.
-Others: take CherryUSB v0.1.2/CherryUSB/osal/usb_osal.h for references
-                https://github.com/cherry-embedded/CherryUSB/blob/v0.10.2/osal/usb_osal.h
+Others: take CherryUSB v0.1.2/port/xhci/usb_hc_xhci.c for references
+                https://gitee.com/phytium_embedded/phytium-free-rtos-sdk/blob/master/third-party/cherryusb/port/xhci/usb_hc_xhci.c
 History: 
 1. Date: 2024-06-17
 Author: AIIT XUOS Lab
 Modification: rewrite xhci functions to dock with USB core layer, so that the USB core can easily expand to other USB IP.
 *************************************************/
 #include "usb_hc_xhci.h"
+#include "usbh_hub.h"
+#include "xhci.h"
+
+/************************** Constant Definitions *****************************/
+
+/************************** Variable Definitions *****************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+
+/*****************************************************************************/
+// static struct xhci_host xhci_host[CONFIG_USBHOST_XHCI_NUM];
+
+__WEAK void usb_hc_low_level_init(uint32_t id)
+{
+
+}
+
+
+
+__WEAK void *usb_hc_malloc(size_t size)
+{
+    return NULL;
+}
+
+
+
+__WEAK void *usb_hc_malloc_align(size_t align, size_t size)
+{
+    return NULL;
+}
+
+
+
+__WEAK void usb_hc_free()
+{
+}
+
+
+
+/* one may get xhci register base address by PCIe bus emuration */
+__WEAK unsigned long usb_hc_get_register_base(uint32_t id)
+{
+    return 0U;
+}
+
+
+
+static inline struct xhci_host* xhci_get_inst_of_port(struct usbh_hubport *hport) {
+    USB_ASSERT(hport && hport->parent);
+    struct usbh_bus *usb = hport->parent->usb;
+    return (struct xhci_host*)usb->priv;
+}
+
 
