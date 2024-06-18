@@ -1,3 +1,22 @@
+/*
+ * Copyright (c) 2022, sakumisu
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*************************************************
+File name: usbh_core.c
+Description: adopt cherry USB to XiZi AIOT.
+Others: CherryUSB third-party/cherryusb/core/usbh_core.h for references
+                https://gitee.com/phytium_embedded/phytium-free-rtos-sdk/blob/master/third-party/cherryusb/core/usbh_core.h
+
+History: 
+1. Date: 2024-06-18
+Author: AIIT XUOS Lab
+Modification: new parameter usb_hc_type for host controller type.
+*************************************************/
+
+
 #ifndef USBH_CORE_H_
 #define USBH_CORE_H_
 
@@ -21,6 +40,14 @@
 extern "C" {
 #endif
 
+/**
+ * @brief USB host controller type.
+ * USB 1.1  OHCI UHCI
+ * USB 2.0  EHCI DWC2
+ * USB 3.0  XHCI DWC3
+ */
+#define USB_HC_XHCI    5
+#define USB_HC_DWC3    6
 
 #define USB_CLASS_MATCH_VENDOR        0x0001
 #define USB_CLASS_MATCH_PRODUCT       0x0002
@@ -40,7 +67,6 @@ extern "C" {
 #define CLASS_INFO_DEFINE __attribute__((section("usbh_class_info"))) __USED __ALIGNED(1)
 #endif
 
-
 static inline void usbh_control_urb_fill(struct usbh_urb *urb,
                                          usbh_pipe_t pipe,
                                          struct usb_setup_packet *setup,
@@ -59,8 +85,6 @@ static inline void usbh_control_urb_fill(struct usbh_urb *urb,
     urb->arg = arg;
 }
 
-
-
 static inline void usbh_bulk_urb_fill(struct usbh_urb *urb,
                                       usbh_pipe_t pipe,
                                       uint8_t *transfer_buffer,
@@ -77,8 +101,6 @@ static inline void usbh_bulk_urb_fill(struct usbh_urb *urb,
     urb->complete = complete;
     urb->arg = arg;
 }
-
-
 
 static inline void usbh_int_urb_fill(struct usbh_urb *urb,
                                      usbh_pipe_t pipe,
@@ -97,8 +119,6 @@ static inline void usbh_int_urb_fill(struct usbh_urb *urb,
     urb->arg = arg;
 }
 
-
-
 struct usbh_class_info {
     uint8_t match_flags; /* Used for product specific matches; range is inclusive */
     uint8_t class;       /* Base device class code */
@@ -109,16 +129,12 @@ struct usbh_class_info {
     const struct usbh_class_driver *class_driver;
 };
 
-
 struct usbh_hubport;
-
 struct usbh_class_driver {
     const char *driver_name;
     int (*connect)(struct usbh_hubport *hport, uint8_t intf);
     int (*disconnect)(struct usbh_hubport *hport, uint8_t intf);
 };
-
-
 
 struct usbh_endpoint {
     struct usb_endpoint_descriptor ep_desc;
@@ -143,8 +159,6 @@ struct usbh_configuration {
 };
 
 struct usbh_hub;
-
-
 struct usbh_hubport {
 	/** Name */
 	char name[32];
@@ -167,9 +181,7 @@ struct usbh_hubport {
 };
 
 
-
 struct usbh_bus;
-
 struct usbh_hub {
     usb_slist_t list;
     bool connected;
@@ -189,7 +201,6 @@ struct usbh_hub {
     USB_MEM_ALIGNX uint8_t g_hub_intbuf[CONFIG_USBHOST_MAX_EXTHUBS + 1][1];
 };
 
-
 int usbh_hport_activate_epx(usbh_pipe_t *pipe, struct usbh_hubport *hport, struct usb_endpoint_descriptor *ep_desc);
 
 /**
@@ -203,6 +214,8 @@ int usbh_hport_activate_epx(usbh_pipe_t *pipe, struct usbh_hubport *hport, struc
  * @return On success will return 0, and others indicate fail.
  */
 int usbh_control_transfer(usbh_pipe_t pipe, struct usb_setup_packet *setup, uint8_t *buffer);
+
+int usbh_control_transfer_msg(uint8_t hc_type, usbh_pipe_t pipe, struct usb_setup_packet *setup, uint8_t *buffer);
 
 struct usbh_devaddr_map {
     /**
@@ -219,6 +232,7 @@ struct usbh_devaddr_map {
 struct usbh_bus {
     usb_slist_t list;
     uint8_t id;
+    uint8_t usb_hc_type;
 	/** Largest transfer allowed on the bus */
 	size_t mtu;
     struct usbh_devaddr_map devgen;   
@@ -282,11 +296,8 @@ struct usbh_hubport *usbh_find_hubport(uint32_t id, uint8_t dev_addr);
 void *usbh_find_class_instance(const char *devname);
 int lsusb(int argc, char **argv);
 
-
 #ifdef __cplusplus
 }
 #endif
 
-
-
-#endif
+#endif /* USBH_CORE_H */
