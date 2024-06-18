@@ -536,3 +536,20 @@ void USBH_IRQHandler(void *param)
 
     (void)xhci_event_process(xhci);
 }
+
+
+/* 
+ * Functions for xHCI drivers. These functions are called by USB core.
+ */
+int xhci_usb_hc_init(uint32_t id){
+    return 0;
+}
+
+
+
+uint16_t xhci_usbh_get_frame_number(void){
+    return 0;
+}
+
+
+
