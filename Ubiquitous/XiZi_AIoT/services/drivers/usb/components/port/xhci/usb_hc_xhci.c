@@ -93,6 +93,8 @@ static inline struct xhci_host* xhci_get_inst_of_port(struct usbh_hubport *hport
 
 static struct xhci_host xhci_host[CONFIG_USBHOST_XHCI_NUM];
 
+/* Functions that need to be refactored */
+#if 0
 /* xhci hardware init */
 int usb_hc_init(uint32_t id)
 {
@@ -536,7 +538,7 @@ void USBH_IRQHandler(void *param)
 
     (void)xhci_event_process(xhci);
 }
-
+#endif
 
 /* 
  * Functions for xHCI drivers. These functions are called by USB core.
