@@ -101,6 +101,14 @@ uint16_t usbh_get_frame_number(void);
 int usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *setup, uint8_t *buf);
 
 /**
+ * @brief get device address.
+ *
+ * @param hport Hub port of USB device
+ * @return On success will return device address, and others indicate fail.
+ */
+int usbh_get_devaddr(struct usbh_hubport *hport);
+
+/**
  * @brief reconfig endpoint pipe.
  *
  * @param pipe A memory allocated for pipe.
@@ -127,6 +135,7 @@ int usbh_pipe_alloc(usbh_pipe_t *pipe, const struct usbh_endpoint_cfg *ep_cfg);
  * @return On success will return 0, and others indicate fail.
  */
 int usbh_pipe_free(usbh_pipe_t pipe);
+int usbh_pipe_free_xiuos(struct usbh_hubport *hport, usbh_pipe_t pipe);
 
 /**
  * @brief Submit a usb transfer request to an endpoint.
