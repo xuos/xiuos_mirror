@@ -28,6 +28,7 @@ typedef void (*usbh_complete_callback_t)(void *arg, int nbytes);
 typedef void *usbh_pipe_t;
 
 struct usbh_bus;
+struct usbh_hub;
 
 /**
  * @brief USB Endpoint Configuration.
