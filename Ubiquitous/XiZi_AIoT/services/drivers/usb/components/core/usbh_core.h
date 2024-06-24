@@ -13,7 +13,11 @@ Others: CherryUSB third-party/cherryusb/core/usbh_core.h for references
 History: 
 1. Date: 2024-06-18
 Author: AIIT XUOS Lab
-Modification: new parameter usb_hc_type for host controller type.
+Modification: New parameter usb_hc_type for host controller type.
+
+2. Date: 2024-06-24
+Author: AIIT XUOS Lab
+Modification: Refactor the function that fills urb with usb_hc_type.
 *************************************************/
 
 
@@ -85,6 +89,27 @@ static inline void usbh_control_urb_fill(struct usbh_urb *urb,
     urb->arg = arg;
 }
 
+static inline void usbh_control_urb_fill_xiuos(struct usbh_urb *urb,
+                                         struct usbh_hubport *hport,
+                                         usbh_pipe_t pipe,
+                                         struct usb_setup_packet *setup,
+                                         uint8_t *transfer_buffer,
+                                         uint32_t transfer_buffer_length,
+                                         uint32_t timeout,
+                                         usbh_complete_callback_t complete,
+                                         void *arg)
+{
+    struct usbh_bus *usb = usbh_get_bus_of_port(hport);
+    urb->usb_hc_type = usb->usb_hc_type;
+    urb->pipe = pipe;
+    urb->setup = setup;
+    urb->transfer_buffer = transfer_buffer;
+    urb->transfer_buffer_length = transfer_buffer_length;
+    urb->timeout = timeout;
+    urb->complete = complete;
+    urb->arg = arg;
+}
+
 static inline void usbh_bulk_urb_fill(struct usbh_urb *urb,
                                       usbh_pipe_t pipe,
                                       uint8_t *transfer_buffer,
@@ -93,6 +118,26 @@ static inline void usbh_bulk_urb_fill(struct usbh_urb *urb,
                                       usbh_complete_callback_t complete,
                                       void *arg)
 {
+    urb->pipe = pipe;
+    urb->setup = NULL;
+    urb->transfer_buffer = transfer_buffer;
+    urb->transfer_buffer_length = transfer_buffer_length;
+    urb->timeout = timeout;
+    urb->complete = complete;
+    urb->arg = arg;
+}
+
+static inline void usbh_bulk_urb_fill_xiuos(struct usbh_urb *urb,
+                                      struct usbh_hubport *hport,
+                                      usbh_pipe_t pipe,
+                                      uint8_t *transfer_buffer,
+                                      uint32_t transfer_buffer_length,
+                                      uint32_t timeout,
+                                      usbh_complete_callback_t complete,
+                                      void *arg)
+{
+    struct usbh_bus *usb = usbh_get_bus_of_port(hport);
+    urb->usb_hc_type = usb->usb_hc_type;
     urb->pipe = pipe;
     urb->setup = NULL;
     urb->transfer_buffer = transfer_buffer;
@@ -119,6 +164,25 @@ static inline void usbh_int_urb_fill(struct usbh_urb *urb,
     urb->arg = arg;
 }
 
+static inline void usbh_int_urb_fill_xiuos(struct usbh_urb *urb,
+                                     struct usbh_hubport *hport,
+                                     usbh_pipe_t pipe,
+                                     uint8_t *transfer_buffer,
+                                     uint32_t transfer_buffer_length,
+                                     uint32_t timeout,
+                                     usbh_complete_callback_t complete,
+                                     void *arg)
+{
+    struct usbh_bus *usb = usbh_get_bus_of_port(hport);
+    urb->usb_hc_type = usb->usb_hc_type;
+    urb->pipe = pipe;
+    urb->setup = NULL;
+    urb->transfer_buffer = transfer_buffer;
+    urb->transfer_buffer_length = transfer_buffer_length;
+    urb->timeout = timeout;
+    urb->complete = complete;
+    urb->arg = arg;
+}
 struct usbh_class_info {
     uint8_t match_flags; /* Used for product specific matches; range is inclusive */
     uint8_t class;       /* Base device class code */
