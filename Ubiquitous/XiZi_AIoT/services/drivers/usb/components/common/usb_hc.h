@@ -109,6 +109,15 @@ int usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *setup, u
 int usbh_get_devaddr(struct usbh_hubport *hport);
 
 /**
+ * @brief get port speed.
+ *
+ * @param hport Hub of USB device
+ * @param port Port index
+ * @return On success will return speed, and others indicate fail.
+ */
+uint8_t usbh_get_port_speed(struct usbh_hub *hub, const uint8_t port);
+
+/**
  * @brief reconfig endpoint pipe.
  *
  * @param pipe A memory allocated for pipe.
