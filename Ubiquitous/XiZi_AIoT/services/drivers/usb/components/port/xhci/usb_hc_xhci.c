@@ -34,6 +34,10 @@ History:
 1. Date: 2024-06-17
 Author: AIIT XUOS Lab
 Modification: rewrite xhci functions to dock with USB core layer, so that the USB core can easily expand to other USB IP.
+
+2. Date: 2024-06-24
+Author: AIIT XUOS Lab
+Modification: rewrite xhci function usbh_get_port_speed to dock with USB core layer.
 *************************************************/
 #include "usb_hc_xhci.h"
 #include "usbh_hub.h"
@@ -772,6 +776,12 @@ int xhci_usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *set
         }
 	}
 
+    return 0;
+}
+
+// TODO:
+uint8_t xhci_usbh_get_port_speed(struct usbh_hub *hub, const uint8_t port)
+{
     return 0;
 }
 
