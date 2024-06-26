@@ -53,3 +53,14 @@ void usb_hc_free(void* ptr){
     if(ptr != NULL)
         free(ptr);
 }
+
+
+usb_dir_page_t usb_alloc_dir_page(int len, int flag, int headroom_len){
+    return NULL;
+}
+
+
+
+void usb_free_dir_page(usb_dir_page_t page){
+
+}
