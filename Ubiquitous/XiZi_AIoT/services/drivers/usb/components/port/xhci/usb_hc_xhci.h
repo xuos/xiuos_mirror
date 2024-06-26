@@ -48,6 +48,8 @@ extern "C" {
 /* 
  * Address of USB3 host control base Register in RK3568. 
  */
+#define USB3_0_ID           0
+#define USB3_1_ID           1
 #define USB3_0_BASE_ADDR    0xFCC00000
 #define USB3_1_BASE_ADDR    0xFD000000
 

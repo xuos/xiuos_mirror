@@ -84,7 +84,16 @@ __WEAK void usb_hc_free()
 /* one may get xhci register base address by PCIe bus emuration */
 __WEAK unsigned long usb_hc_get_register_base(uint32_t id)
 {
-    return 0U;
+    unsigned long base_addr;
+
+    if(USB3_0_ID == id)
+        base_addr = USB3_0_BASE_ADDR;
+    else if(USB3_1_ID == id)
+        base_addr = USB3_1_BASE_ADDR;
+    else
+        base_addr = 0;
+
+    return base_addr;
 }
 
 
