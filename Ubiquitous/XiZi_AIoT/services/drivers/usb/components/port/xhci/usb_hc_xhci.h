@@ -47,12 +47,14 @@ extern "C" {
 
 /* 
  * Address of USB3 host control base Register in RK3568. 
+ * USB3_ADDR_OFFSET_UPPER_BOUND can be found in <Rockchip RK3568 Technical Reference Manual, Revision 1.0> Part 2,  
+ * Table 16-1 USB3 Address Mapping. 
  */
-#define USB3_0_ID           0
-#define USB3_1_ID           1
-#define USB3_0_BASE_ADDR    0xFCC00000
-#define USB3_1_BASE_ADDR    0xFD000000
-
+#define USB3_0_ID                       0
+#define USB3_1_ID                       1
+#define USB3_0_BASE_ADDR                0xFCC00000
+#define USB3_1_BASE_ADDR                0xFD000000
+#define USB3_ADDR_OFFSET_UPPER_BOUND    0x07FFF
 
 /**
  * @brief xHCI host controller hardware init.
