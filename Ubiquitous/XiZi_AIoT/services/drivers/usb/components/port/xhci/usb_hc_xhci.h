@@ -57,8 +57,8 @@ extern "C" {
 #define USB3_ADDR_OFFSET_UPPER_BOUND    0x07FFF
 
 #define USB3_VIRADDR_BASE               0x0000002000000000ULL
-#define USB3_1_VIRADDR_BASE             USB3_VIRADDR_BASE
-#define USB3_2_VIRADDR_BASE             USB3_VIRADDR_BASE + USB3_ADDR_OFFSET_UPPER_BOUND
+#define USB3_0_VIRADDR_BASE             USB3_VIRADDR_BASE
+#define USB3_1_VIRADDR_BASE             USB3_VIRADDR_BASE + USB3_ADDR_OFFSET_UPPER_BOUND
 /**
  * @brief xHCI host controller hardware init.
  *

@@ -97,6 +97,34 @@ __WEAK unsigned long usb_hc_get_register_base(uint32_t id)
 }
 
 
+__WEAK int usb_hc_get_register_id(unsigned long base_addr){
+    int id;
+
+    if(USB3_0_BASE_ADDR == base_addr)
+        id = USB3_0_ID;
+    else if(USB3_1_BASE_ADDR == base_addr)
+        id = USB3_1_ID;
+    else
+        id = -1;
+
+    return id;
+}
+
+
+__WEAK unsigned long usb_hc_get_register_vir_base(uint32_t id)
+{
+    unsigned long base_addr;
+
+    if(USB3_0_ID == id)
+        base_addr = USB3_0_VIRADDR_BASE;
+    else if(USB3_1_ID == id)
+        base_addr = USB3_1_VIRADDR_BASE;
+    else
+        base_addr = 0;
+
+    return base_addr;
+}
+
 
 static inline struct xhci_host* xhci_get_inst_of_port(struct usbh_hubport *hport) {
     USB_ASSERT(hport && hport->parent);
