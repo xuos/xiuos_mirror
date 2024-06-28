@@ -1051,11 +1051,6 @@ int usbh_pipe_alloc(usbh_pipe_t *pipe, const struct usbh_endpoint_cfg *ep_cfg)
     return rc;
 }
 
-int usbh_get_xhci_devaddr(usbh_pipe_t *pipe)
-{
-    return 0;
-}
-
 int usbh_get_devaddr(struct usbh_hubport *hport)
 {
     int dev_addr;

@@ -112,6 +112,14 @@ int xhci_usbh_ep_pipe_reconfigure(struct usbh_bus *usb, usbh_pipe_t pipe, uint8_
 int xhci_usbh_pipe_alloc(usbh_pipe_t *pipe, const struct usbh_endpoint_cfg *ep_cfg);
 
 /**
+ * @brief get device address.
+ *
+ * @param pipe A memory allocated for pipe.
+ * @return On success will return device address, and others indicate fail.
+ */
+int usbh_get_xhci_devaddr(usbh_pipe_t *pipe);
+
+/**
  * @brief Free a pipe in which saves endpoint info.
  *
  * @param pipe A memory location provided by the caller in which to free the allocated endpoint info.
