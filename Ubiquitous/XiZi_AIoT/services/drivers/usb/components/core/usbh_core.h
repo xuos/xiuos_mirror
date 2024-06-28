@@ -71,6 +71,7 @@ extern "C" {
 #define CLASS_INFO_DEFINE __attribute__((section("usbh_class_info"))) __USED __ALIGNED(1)
 #endif
 
+/* TODO: This function will be replaced by usbh_control_urb_fill_xiuos.*/
 static inline void usbh_control_urb_fill(struct usbh_urb *urb,
                                          usbh_pipe_t pipe,
                                          struct usb_setup_packet *setup,
@@ -89,6 +90,7 @@ static inline void usbh_control_urb_fill(struct usbh_urb *urb,
     urb->arg = arg;
 }
 
+/* TODO: This function will be replaced by usbh_bulk_urb_fill_xiuos.*/
 static inline void usbh_bulk_urb_fill(struct usbh_urb *urb,
                                       usbh_pipe_t pipe,
                                       uint8_t *transfer_buffer,
@@ -106,6 +108,7 @@ static inline void usbh_bulk_urb_fill(struct usbh_urb *urb,
     urb->arg = arg;
 }
 
+/* TODO: This function will be replaced by usbh_int_urb_fill_xiuos.*/
 static inline void usbh_int_urb_fill(struct usbh_urb *urb,
                                      usbh_pipe_t pipe,
                                      uint8_t *transfer_buffer,

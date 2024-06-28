@@ -842,6 +842,7 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
     return 0;
 }
 
+/* TODO: This function will be replaced by usbh_control_transfer_xiuos.*/
 int usbh_control_transfer(usbh_pipe_t pipe, struct usb_setup_packet *setup, uint8_t *buffer)
 {
     struct usbh_urb *urb;
@@ -1073,6 +1074,7 @@ int usbh_get_devaddr(struct usbh_hubport *hport)
     return dev_addr;
 }
 
+/* TODO: This function will be replaced by usbh_pipe_free_xiuos.*/
 int usbh_pipe_free(usbh_pipe_t pipe)
 {
     return 0;
