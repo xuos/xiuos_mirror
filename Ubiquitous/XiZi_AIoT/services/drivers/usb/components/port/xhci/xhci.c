@@ -479,13 +479,16 @@ static int xhci_reset ( struct xhci_host *xhci ) {
 	}
 
 	/* Reset device */
-	writel ( XHCI_USBCMD_HCRST, xhci->op + XHCI_OP_USBCMD );
+//	writel ( XHCI_USBCMD_HCRST, xhci->op + XHCI_OP_USBCMD );
+	writel ( XHCI_USBCMD_HCRST, xhci->op_addr + XHCI_OP_USBCMD );
+
 
 	/* Wait for reset to complete */
 	for ( i = 0 ; i < XHCI_RESET_MAX_WAIT_MS ; i++ ) {
 
 		/* Check if reset is complete */
-		usbcmd = readl ( xhci->op + XHCI_OP_USBCMD );
+//		usbcmd = readl ( xhci->op + XHCI_OP_USBCMD );
+		usbcmd = readl ( xhci->op_addr + XHCI_OP_USBCMD );
 		if ( ! ( usbcmd & XHCI_USBCMD_HCRST ) )
 			return 0;
 
