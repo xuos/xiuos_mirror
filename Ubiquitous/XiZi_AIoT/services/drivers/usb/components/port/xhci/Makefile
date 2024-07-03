@@ -1,6 +1,6 @@
 include $(KERNEL_ROOT)/services/drivers/usb/components/usb.mk
 
-objs += usb_hc_xhci.o
+objs += usb_hc_xhci.o xhci.o
 
 all: ${objs} 
 	@echo "generate $^"

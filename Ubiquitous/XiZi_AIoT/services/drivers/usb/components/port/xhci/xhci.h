@@ -864,7 +864,7 @@ struct xhci_host {
 	 *
 	 * dcbaa_addr holds the virtual address of the dcbaa, meanwhile acbaa keeps the value that should be writen to XHCI_OP_DCBAAP. 
 	 */
-    void                 *dcbaa_addr;
+    uintptr_t                 dcbaa_addr;
 	struct xhci_dcbaa    dcbaa;
 
 	/** Scratchpad buffer */

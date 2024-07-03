@@ -391,9 +391,11 @@ enum {
 #define BARRIER() __asm__ __volatile__("": : :"memory")
 
 #ifdef XHCI_AARCH64
-#define DSB() __asm__ __volatile__("dsb sy": : : "memory")
+// #define DSB() __asm__ __volatile__("dsb sy": : : "memory")
+#define DSB() __asm__ volatile("dsb ish\n\t")
 #else
-#define DSB() __asm__ __volatile__("dsb": : : "memory")
+// #define DSB() __asm__ __volatile__("dsb": : : "memory")
+#define DSB() __asm__ volatile("dsb ish\n\t")
 #endif
 
 
