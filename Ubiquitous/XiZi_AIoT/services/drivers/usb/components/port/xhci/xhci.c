@@ -674,6 +674,7 @@ err_reset:
 static int xhci_dcbaa_alloc ( struct xhci_host *xhci ) {
 	size_t len;
 	uintptr_t dcbaap;
+	uint64_t dcbaap_phy;
 	int rc;
 
 	/* Allocate and initialise structure.  Must be at least
@@ -683,6 +684,9 @@ static int xhci_dcbaa_alloc ( struct xhci_host *xhci ) {
 	 */
 	len = ( ( xhci->slots + 1 ) * sizeof ( xhci->dcbaa.context[0] ) );
 	xhci->dcbaa.context = usb_align(xhci_align ( len ), len);
+
+	//
+
 	if ( ! xhci->dcbaa.context ) {
 		USB_LOG_ERR("XHCI %s could not allocate DCBAA\n", xhci->name );
 		rc = -ENOMEM;

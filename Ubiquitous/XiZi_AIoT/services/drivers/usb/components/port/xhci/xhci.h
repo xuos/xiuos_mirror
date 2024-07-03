@@ -859,8 +859,12 @@ struct xhci_host {
 	/** USB legacy support capability (if present and enabled) */
 	unsigned int         legacy;
 
-	/** Device context base address array */
-    void                 *phy_acbaa;
+	/* 
+	 * Device context base address array.
+	 *
+	 * dcbaa_addr holds the virtual address of the dcbaa, meanwhile acbaa keeps the value that should be writen to XHCI_OP_DCBAAP. 
+	 */
+    void                 *dcbaa_addr;
 	struct xhci_dcbaa    dcbaa;
 
 	/** Scratchpad buffer */
