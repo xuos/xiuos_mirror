@@ -36,6 +36,7 @@ Modification: replant and redefine some xhci data structure, so that the cherryU
 #ifndef XHCI_H_
 #define XHCI_H_
 
+#include <strings.h>
 #include "xhci_reg.h"
 #include "usbh_core.h"
 

@@ -81,6 +81,7 @@ Modification: Modify xhci_probe functions in order to adopt to XiZi AIOT.
 #include "xhci_reg.h"
 #include "xhci.h"
 #include "usb_hc_xhci.h"
+#include "usyscall.h"
 
 
 /** @file
@@ -127,7 +128,9 @@ static inline size_t xhci_align ( size_t len ) {
 	size_t align;
 
 	/* Align to own length (rounded up to a power of two) */
-	align = ( 1 << fls ( len - 1 ) );
+//	align = ( 1 << fls ( len - 1 ) );
+//	align = ( 1 << fls ( len - 1 ) );
+	align = XHCI_MIN_ALIGN;
 
 	/* Round up to XHCI_MIN_ALIGN if needed */
 	if ( align < XHCI_MIN_ALIGN )
@@ -191,15 +194,15 @@ static void xhci_init ( struct xhci_host *xhci, void *regs ) {
 	/* Locate capability, operational, runtime, and doorbell registers */
 	xhci->cap = regs;
 
-	id = usb_hc_get_register_id(regs);
+	id = usb_hc_get_register_id((unsigned long)regs);
 
 	cap_vir_addr = usb_hc_get_register_vir_base(id);
 
-	if(!mmap(cap_vir_addr, regs, USB3_ADDR_OFFSET_UPPER_BOUND, true)){
+	if(!mmap(cap_vir_addr, (uintptr_t)regs, USB3_ADDR_OFFSET_UPPER_BOUND, true)){
 		return;
 	}
 
-	xhci->cap_addr = xhci->base_addr = cap_vir_addr;
+	xhci->cap_addr = xhci->base_addr = (void *)cap_vir_addr;
 
 //	caplength = readb ( xhci->cap + XHCI_CAP_CAPLENGTH );
 	caplength = readb ( xhci->cap_addr + XHCI_CAP_CAPLENGTH );
@@ -687,7 +690,7 @@ static int xhci_dcbaa_alloc ( struct xhci_host *xhci ) {
 	xhci->dcbaa.context = NULL;
 
 
-	rc = sys_mmap(&dcbaap_addr, &dcbaap_phy, len);
+	rc = naive_mmap(&dcbaap_addr, &dcbaap_phy, len, false);
 
 	if(rc != 0){
 		USB_LOG_ERR("XHCI %s could not allocate DCBAA\n", xhci->name );
@@ -2225,7 +2228,8 @@ int xhci_work_endpoint_open ( struct xhci_host *xhci, struct xhci_slot *slot, st
 	
 	/* Calculate interval */
 	if ( ctx_type & XHCI_EP_TYPE_PERIODIC ) {
-		ep->interval = ( fls ( ep->interval ) - 1 );
+//		ep->interval = ( fls ( ep->interval ) - 1 );
+		ep->interval = 256;
 	}
 
 	ep->ctx_type = ctx_type;
@@ -2643,6 +2647,7 @@ void xhci_event_process(struct xhci_host *xhci) {
 		/* Stop if we reach an empty TRB */
 //		DSB();
 //		__asm__ __volatile__("dsb sy": : : "memory");
+//		__asm__ volatile("dmb ish\n\t");
 		BARRIER();
 
         nidx = evts->nidx; /* index of dequeue trb */

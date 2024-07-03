@@ -24,6 +24,7 @@ Modification: Use usb_malloc, usb_free and usb_align functions
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include "usb_config.h"
 
 #define USB_MEM_ALIGNX __attribute__((aligned(CONFIG_USB_ALIGN_SIZE)))

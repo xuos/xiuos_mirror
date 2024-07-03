@@ -598,11 +598,11 @@ int xhci_usb_hc_init(uint32_t id){
     memset(xhci, 0, sizeof(*xhci));
     xhci->bus = bus;
     bus->priv = xhci;
-    if (rc = xhci_probe(xhci, usb_hc_get_register_base(id)) != 0) {
+    if ((rc = xhci_probe(xhci, usb_hc_get_register_base(id)) != 0)) {
         goto err_open; 
     }
 
-    if (rc = xhci_open(xhci) != 0 ) {
+    if ((rc = xhci_open(xhci) != 0) ) {
         goto err_open;
     }
 

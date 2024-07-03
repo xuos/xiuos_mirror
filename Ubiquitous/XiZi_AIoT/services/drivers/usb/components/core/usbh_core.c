@@ -149,7 +149,7 @@ struct usbh_hubport * usbh_root_hub_port ( struct usbh_hubport *hport ) {
     struct usbh_hubport *parent;
 
     /* Navigate up to root hub */
-    while (parent = hport->parent->parent) {
+    while ((parent = hport->parent->parent)) {
         hport = parent;
     }
     
