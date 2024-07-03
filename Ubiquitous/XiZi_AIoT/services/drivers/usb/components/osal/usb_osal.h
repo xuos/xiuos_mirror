@@ -57,7 +57,7 @@ void usb_osal_msleep(uint32_t delay);
  * Defination of the Message queue.
  */
 
-#define MAX_MSG_QUEUE_BUF_SIZE 65535 * 65535
+#define MAX_MSG_QUEUE_BUF_SIZE 65535
 
 struct osal_msg_queue{
     uint16_t            msg_size;
