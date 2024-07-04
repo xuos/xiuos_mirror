@@ -6,7 +6,7 @@
 #ifndef USB_LOG_H_
 #define USB_LOG_H_
 
-#include <stdio.h>
+#include "libserial.h"
 
 /* DEBUG level */
 #define USB_DBG_ERROR   0
