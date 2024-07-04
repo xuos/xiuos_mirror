@@ -992,4 +992,49 @@ void xhci_dump_trbs(const union xhci_trb *trbs, unsigned int count);
 /* Dump slot context */
 void xhci_dump_slot_ctx(const struct xhci_slot_context *const sc);
 
+
+/* 
+ * Find the last (most-significant) bit set
+ * @x: the 64 bit length variate to search.
+ */
+static __always_inline int fls(uint64_t x)
+{
+    int r = 64;
+
+    if(!x)
+        return 0;
+
+    if (!(x & 0xffffffff00000000u)) {
+        x <<= 32;
+        r -= 32;
+    }
+
+    if (!(x & 0xffff000000000000u)) {
+        x <<= 16;
+        r -= 16;
+    }
+
+	if (!(x & 0xff00000000000000u)) {
+        x <<= 8;
+        r -= 8;
+    }
+
+	if (!(x & 0xf000000000000000u)) {
+        x <<= 4;
+        r -= 4;
+    }
+
+	if (!(x & 0xc000000000000000u)) {
+        x <<= 2;
+        r -= 2;
+    }
+
+	if (!(x & 0x8000000000000000u)) {
+        x <<= 1;
+        r -= 1;
+    }
+
+    return r;
+}
+
 #endif

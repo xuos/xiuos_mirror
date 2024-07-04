@@ -128,9 +128,8 @@ static inline size_t xhci_align ( size_t len ) {
 	size_t align;
 
 	/* Align to own length (rounded up to a power of two) */
-//	align = ( 1 << fls ( len - 1 ) );
-//	align = ( 1 << fls ( len - 1 ) );
-	align = XHCI_MIN_ALIGN;
+	align = ( 1 << fls ( len - 1 ) );
+//	align = XHCI_MIN_ALIGN;
 
 	/* Round up to XHCI_MIN_ALIGN if needed */
 	if ( align < XHCI_MIN_ALIGN )
@@ -2228,8 +2227,8 @@ int xhci_work_endpoint_open ( struct xhci_host *xhci, struct xhci_slot *slot, st
 	
 	/* Calculate interval */
 	if ( ctx_type & XHCI_EP_TYPE_PERIODIC ) {
-//		ep->interval = ( fls ( ep->interval ) - 1 );
-		ep->interval = 256;
+		ep->interval = ( fls ( ep->interval ) - 1 );
+//		ep->interval = 256;
 	}
 
 	ep->ctx_type = ctx_type;
