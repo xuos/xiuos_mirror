@@ -698,6 +698,7 @@ static int xhci_dcbaa_alloc ( struct xhci_host *xhci ) {
 	}
 
 	xhci->dcbaa_addr = dcbaap_addr;
+	xhci->dcbaa.context = (void *)dcbaap_phy;
 
 #if 0
 	if ( ! xhci->dcbaa.context ) {
@@ -707,7 +708,7 @@ static int xhci_dcbaa_alloc ( struct xhci_host *xhci ) {
 	}
 #endif
 
-	memset ( xhci->dcbaa.context, 0, len );
+	memset ( (void *)xhci->dcbaa_addr, 0, len );
 
 	/* Program DCBAA pointer */
 //	dcbaap =  (uintptr_t)( xhci->dcbaa.context );

@@ -75,6 +75,12 @@ struct xhci_scratchpad {
 	uintptr_t buffer;
 	/** Scratchpad array */
 	uint64_t *array;
+	/* 
+	 * vir_addr: Vitual address array. It holds all the virtual address of the pages allocated to xHCI scratchpad buffer.
+	 * array_phy: Physical address of array. 
+	 */
+	uint64_t *vir_addr;
+	uintptr_t array_phy;
 };
 
 /** An input control context */
