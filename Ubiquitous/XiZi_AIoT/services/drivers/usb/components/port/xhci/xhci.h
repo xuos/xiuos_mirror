@@ -76,11 +76,16 @@ struct xhci_scratchpad {
 	/** Scratchpad array */
 	uint64_t *array;
 	/* 
-	 * vir_addr: Vitual address array. It holds all the virtual address of the pages allocated to xHCI scratchpad buffer.
+	 * array_addr: address array. It holds all the virtual address of the memory allocated to xHCI for storing all  
+	 * physical address of scratchpad buffer.
 	 * array_phy: Physical address of array. 
 	 */
-	uint64_t *vir_addr;
+	uint64_t *array_addr;
 	uintptr_t array_phy;
+	/* 
+	 * sp_buffers: scratchpad buffers. It holds all the virtual address of memory pages that are allocated to xHCI.
+	 */
+	 void **sp_buffers;
 };
 
 /** An input control context */
@@ -869,9 +874,10 @@ struct xhci_host {
 	/* 
 	 * Device context base address array.
 	 *
-	 * dcbaa_addr holds the virtual address of the dcbaa, meanwhile acbaa keeps the value that should be writen to XHCI_OP_DCBAAP. 
+	 * dcbaa_addr holds the virtual address of the dcbaa, meanwhile dcbaa_phy keeps the value that should be writen to XHCI_OP_DCBAAP. 
 	 */
     uintptr_t                 dcbaa_addr;
+	uintptr_t                 dcbaa_phy;
 	struct xhci_dcbaa    dcbaa;
 
 	/** Scratchpad buffer */
