@@ -9,6 +9,11 @@ File name: usb_cdc.h
 Description: adopt cherry USB to XiZi AIOT.
 Others: take CherryUSB v0.10.2/class/cdc/usb_cdc.h for references
         https://github.com/cherry-embedded/CherryUSB/blob/v0.10.2/class/cdc/usb_cdc.h
+
+History: 
+1. Date: 2024-07-09
+Author: AIIT XUOS Lab
+Modification: Replace __PACKED with __attribute__((packed)) because of a compilation error.
 *************************************************/
 
 #ifndef USB_CDC_H_
