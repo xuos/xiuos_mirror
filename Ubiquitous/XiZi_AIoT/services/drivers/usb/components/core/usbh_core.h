@@ -18,6 +18,10 @@ Modification: New parameter usb_hc_type for host controller type.
 2. Date: 2024-06-24
 Author: AIIT XUOS Lab
 Modification: Refactor the function that fills urb with usb_hc_type.
+
+2. Date: 2024-07-16
+Author: AIIT XUOS Lab
+Modification: Add physical addresses to data structures usbh_bus and usbh_bus.
 *************************************************/
 
 
@@ -167,8 +171,8 @@ struct usbh_configuration {
 
 struct usbh_hub;
 struct usbh_hubport {
-	/** Name */
-	char name[32];
+    /** Name */
+    char name[32];
     bool connected;   /* True: device connected; false: disconnected */
     uint8_t port;     /* Hub port index */
     uint8_t dev_addr; /* device address */
@@ -204,7 +208,9 @@ struct usbh_hub {
     usb_slist_t hub_event_list;
     struct usbh_bus *usb;
     uint32_t ports; /* num of ports */
-    USB_MEM_ALIGNX uint8_t g_hub_buf[32];
+    //USB_MEM_ALIGNX uint8_t g_hub_buf[32];
+    uint8_t* g_hub_buf;    //virtual address
+    uint8_t* g_hub_buf_phy;    //physical address
     USB_MEM_ALIGNX uint8_t g_hub_intbuf[CONFIG_USBHOST_MAX_EXTHUBS + 1][1];
 };
 
@@ -240,8 +246,8 @@ struct usbh_bus {
     usb_slist_t list;
     uint8_t id;
     uint8_t usb_hc_type;
-	/** Largest transfer allowed on the bus */
-	size_t mtu;
+    /** Largest transfer allowed on the bus */
+    size_t mtu;
     struct usbh_devaddr_map devgen;   
     struct usbh_hub roothub;
 #if CONFIG_USBHOST_MAX_EXTHUBS > 0
@@ -257,7 +263,9 @@ struct usbh_bus {
     int (*hub_open)(struct usbh_hub *hub);
     void (*hub_close)(struct usbh_hub *hub);
     int (*root_open)(struct usbh_hub *hub);
-    USB_MEM_ALIGNX uint8_t ep0_request_buffer[CONFIG_USBHOST_REQUEST_BUFFER_LEN];
+    //USB_MEM_ALIGNX uint8_t ep0_request_buffer[CONFIG_USBHOST_REQUEST_BUFFER_LEN];
+    uint8_t* ep0_request_buffer;    //virtual address
+    uint8_t* ep0_request_buffer_phy;    //physical address
     USB_MEM_ALIGNX struct usb_setup_packet g_setup[CONFIG_USBHOST_MAX_EXTHUBS + 1][CONFIG_USBHOST_MAX_EHPORTS];
 };
 

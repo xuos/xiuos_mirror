@@ -14,11 +14,16 @@ History:
 1. Date: 2024-07-10
 Author: AIIT XUOS Lab
 Modification: rndis ADAPTS to usb core to decouple xhci.
+
+2. Date: 2024-07-16
+Author: AIIT XUOS Lab
+Modification: rndis uses naive_mmap to assign virtual and physical addresses and match the relevant codes.
 *************************************************/
 
 #include "usbh_core.h"
 #include "usbh_rndis.h"
 #include "rndis_protocol.h"
+#include "usyscall.h"
 
 #define DEV_FORMAT "/dev/rndis"
 
@@ -32,8 +37,19 @@ static int usbh_rndis_init_msg_transfer(struct usbh_rndis *rndis_class)
     int ret = 0;
     rndis_initialize_msg_t *cmd;
     rndis_initialize_cmplt_t *resp;
+    rndis_initialize_msg_t *cmd_phy;
+    rndis_initialize_cmplt_t *resp_phy;
+    uintptr_t vaddr;
+    uintptr_t paddr;
 
-    cmd = (rndis_initialize_msg_t *)g_rndis_buf;
+    //cmd = (rndis_initialize_msg_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, sizeof(rndis_initialize_msg_t), false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_initialize_msg_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    cmd = (rndis_initialize_msg_t *)vaddr;
+    cmd_phy = (rndis_initialize_msg_t *)paddr;
 
     cmd->MessageType = REMOTE_NDIS_INITIALIZE_MSG;
     cmd->MessageLength = sizeof(rndis_initialize_msg_t);
@@ -48,7 +64,7 @@ static int usbh_rndis_init_msg_transfer(struct usbh_rndis *rndis_class)
     setup->wIndex = 0;
     setup->wLength = sizeof(rndis_initialize_msg_t);
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd_phy);
     if (ret < 0) {
         USB_LOG_ERR("rndis_initialize_msg_t send error, ret: %d\r\n", ret);
         return ret;
@@ -56,7 +72,14 @@ static int usbh_rndis_init_msg_transfer(struct usbh_rndis *rndis_class)
 
     //ret = usbh_ep_intr_transfer()
 
-    resp = (rndis_initialize_cmplt_t *)g_rndis_buf;
+    //resp = (rndis_initialize_cmplt_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, 4096, false);    // Parameter len is consistent with setup->wLength.
+    if(ret != 0){
+        USB_LOG_ERR("rndis_initialize_cmplt_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    resp = (rndis_initialize_cmplt_t *)vaddr;
+    resp_phy = (rndis_initialize_cmplt_t *)paddr;
 
     setup->bmRequestType = USB_REQUEST_DIR_IN | USB_REQUEST_CLASS | USB_REQUEST_RECIPIENT_INTERFACE;
     setup->bRequest = CDC_REQUEST_GET_ENCAPSULATED_RESPONSE;
@@ -64,7 +87,7 @@ static int usbh_rndis_init_msg_transfer(struct usbh_rndis *rndis_class)
     setup->wIndex = 0;
     setup->wLength = 4096;
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp_phy);
     if (ret < 0) {
         USB_LOG_ERR("rndis_initialize_cmplt_t recv error, ret: %d\r\n", ret);
         return ret;
@@ -79,8 +102,19 @@ int usbh_rndis_query_msg_transfer(struct usbh_rndis *rndis_class, uint32_t oid, 
     int ret = 0;
     rndis_query_msg_t *cmd;
     rndis_query_cmplt_t *resp;
+    rndis_query_msg_t *cmd_phy;
+    rndis_query_cmplt_t *resp_phy;
+    uintptr_t vaddr;
+    uintptr_t paddr;
 
-    cmd = (rndis_query_msg_t *)g_rndis_buf;
+    //cmd = (rndis_query_msg_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, query_len + sizeof(rndis_query_msg_t), false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_query_msg_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    cmd = (rndis_query_msg_t *)vaddr;
+    cmd_phy = (rndis_query_msg_t *)paddr;
 
     cmd->MessageType = REMOTE_NDIS_QUERY_MSG;
     cmd->MessageLength = query_len + sizeof(rndis_query_msg_t);
@@ -96,7 +130,7 @@ int usbh_rndis_query_msg_transfer(struct usbh_rndis *rndis_class, uint32_t oid, 
     setup->wIndex = 0;
     setup->wLength = query_len + sizeof(rndis_query_msg_t);
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd_phy);
     if (ret < 0) {
         USB_LOG_ERR("oid:%08x send error, ret: %d\r\n", (unsigned int)oid, ret);
         return ret;
@@ -104,7 +138,14 @@ int usbh_rndis_query_msg_transfer(struct usbh_rndis *rndis_class, uint32_t oid, 
 
     //ret = usbh_ep_intr_transfer()
 
-    resp = (rndis_query_cmplt_t *)g_rndis_buf;
+    //resp = (rndis_query_cmplt_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, 4096, false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_query_cmplt_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    resp = (rndis_query_cmplt_t *)vaddr;
+    resp_phy = (rndis_query_cmplt_t *)paddr;
 
     setup->bmRequestType = USB_REQUEST_DIR_IN | USB_REQUEST_CLASS | USB_REQUEST_RECIPIENT_INTERFACE;
     setup->bRequest = CDC_REQUEST_GET_ENCAPSULATED_RESPONSE;
@@ -112,7 +153,7 @@ int usbh_rndis_query_msg_transfer(struct usbh_rndis *rndis_class, uint32_t oid, 
     setup->wIndex = 0;
     setup->wLength = 4096;
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp_phy);
     if (ret < 0) {
         USB_LOG_ERR("oid:%08x recv error, ret: %d\r\n", (unsigned int)oid, ret);
         return ret;
@@ -130,8 +171,19 @@ static int usbh_rndis_set_msg_transfer(struct usbh_rndis *rndis_class, uint32_t 
     int ret = 0;
     rndis_set_msg_t *cmd;
     rndis_set_cmplt_t *resp;
+    rndis_set_msg_t *cmd_phy;
+    rndis_set_cmplt_t *resp_phy;
+    uintptr_t vaddr;
+    uintptr_t paddr;
 
-    cmd = (rndis_set_msg_t *)g_rndis_buf;
+    //cmd = (rndis_set_msg_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, info_len + sizeof(rndis_set_msg_t), false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_set_msg_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    cmd = (rndis_set_msg_t *)vaddr;
+    cmd_phy = (rndis_set_msg_t *)paddr;
 
     cmd->MessageType = REMOTE_NDIS_SET_MSG;
     cmd->MessageLength = info_len + sizeof(rndis_set_msg_t);
@@ -148,7 +200,7 @@ static int usbh_rndis_set_msg_transfer(struct usbh_rndis *rndis_class, uint32_t 
     setup->wIndex = 0;
     setup->wLength = info_len + sizeof(rndis_set_msg_t);
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd_phy);
     if (ret < 0) {
         USB_LOG_ERR("oid:%08x send error, ret: %d\r\n", (unsigned int)oid, ret);
         return ret;
@@ -156,7 +208,14 @@ static int usbh_rndis_set_msg_transfer(struct usbh_rndis *rndis_class, uint32_t 
 
     //ret = usbh_ep_intr_transfer(rndis_class->hport->intin,buf,len,500);
 
-    resp = (rndis_set_cmplt_t *)g_rndis_buf;
+    //resp = (rndis_set_cmplt_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, 4096, false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_set_cmplt_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    resp = (rndis_set_cmplt_t *)vaddr;
+    resp_phy = (rndis_set_cmplt_t *)paddr;
 
     setup->bmRequestType = USB_REQUEST_DIR_IN | USB_REQUEST_CLASS | USB_REQUEST_RECIPIENT_INTERFACE;
     setup->bRequest = CDC_REQUEST_GET_ENCAPSULATED_RESPONSE;
@@ -164,7 +223,7 @@ static int usbh_rndis_set_msg_transfer(struct usbh_rndis *rndis_class, uint32_t 
     setup->wIndex = 0;
     setup->wLength = 4096;
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp_phy);
     if (ret < 0) {
         USB_LOG_ERR("oid:%08x recv error, ret: %d\r\n", (unsigned int)oid, ret);
         return ret;
@@ -207,8 +266,19 @@ int usbh_rndis_keepalive(struct usbh_rndis *rndis_class)
     int ret = 0;
     rndis_keepalive_msg_t *cmd;
     rndis_keepalive_cmplt_t *resp;
+    rndis_keepalive_msg_t *cmd_phy;
+    rndis_keepalive_cmplt_t *resp_phy;
+    uintptr_t vaddr;
+    uintptr_t paddr;
 
-    cmd = (rndis_keepalive_msg_t *)g_rndis_buf;
+    //cmd = (rndis_keepalive_msg_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, sizeof(rndis_keepalive_msg_t), false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_keepalive_msg_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    cmd = (rndis_keepalive_msg_t *)vaddr;
+    cmd_phy = (rndis_keepalive_msg_t *)paddr;
 
     cmd->MessageType = REMOTE_NDIS_KEEPALIVE_MSG;
     cmd->MessageLength = sizeof(rndis_keepalive_msg_t);
@@ -220,7 +290,7 @@ int usbh_rndis_keepalive(struct usbh_rndis *rndis_class)
     setup->wIndex = 0;
     setup->wLength = sizeof(rndis_keepalive_msg_t);
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)cmd_phy);
     if (ret < 0) {
         USB_LOG_ERR("keepalive send error, ret: %d\r\n", ret);
         return ret;
@@ -228,7 +298,14 @@ int usbh_rndis_keepalive(struct usbh_rndis *rndis_class)
 
     //ret = usbh_ep_intr_transfer(rndis_class->hport->intin,buf,len,500);
 
-    resp = (rndis_keepalive_cmplt_t *)g_rndis_buf;
+    //resp = (rndis_keepalive_cmplt_t *)g_rndis_buf;
+    ret = naive_mmap(&vaddr, &paddr, 4096, false);
+    if(ret != 0){
+        USB_LOG_ERR("rndis_keepalive_cmplt_t allocate error, ret: %d\r\n", ret);
+        return -ENOMEM;
+    }
+    resp = (rndis_keepalive_cmplt_t *)vaddr;
+    resp_phy = (rndis_keepalive_cmplt_t *)paddr;
 
     setup->bmRequestType = USB_REQUEST_DIR_IN | USB_REQUEST_CLASS | USB_REQUEST_RECIPIENT_INTERFACE;
     setup->bRequest = CDC_REQUEST_GET_ENCAPSULATED_RESPONSE;
@@ -236,7 +313,7 @@ int usbh_rndis_keepalive(struct usbh_rndis *rndis_class)
     setup->wIndex = 0;
     setup->wLength = 4096;
 
-    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp);
+    ret = usbh_control_transfer_xiuos(rndis_class->hport, rndis_class->hport->ep0, setup, (uint8_t *)resp_phy);
     if (ret < 0) {
         USB_LOG_ERR("keepalive recv error, ret: %d\r\n", ret);
         return ret;

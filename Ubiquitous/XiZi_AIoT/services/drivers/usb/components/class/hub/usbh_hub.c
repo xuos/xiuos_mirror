@@ -13,10 +13,15 @@ History:
 1. Date: 2024-06-24
 Author: AIIT XUOS Lab
 Modification: Modify the hub to decouple from xhci.
+
+2. Date: 2024-07-16
+Author: AIIT XUOS Lab
+Modification: rndis uses naive_mmap to assign virtual and physical addresses and match the relevant codes.
 *************************************************/
 
 #include "usbh_hub.h"
 #include "usb_def.h"
+#include "usyscall.h"
 
 
 #define DEV_FORMAT "/usb%d/hub%d"
@@ -103,7 +108,7 @@ static int _usbh_hub_get_hub_descriptor(struct usbh_hub *hub, uint8_t *buffer)
     setup->wIndex = 0;
     setup->wLength = USB_SIZEOF_HUB_DESC;
 
-    ret = usbh_control_transfer_xiuos(hub->parent, hub->parent->ep0, setup, hub->g_hub_buf);
+    ret = usbh_control_transfer_xiuos(hub->parent, hub->parent->ep0, setup, hub->g_hub_buf_phy);
     if (ret < 0) {
         return ret;
     }
@@ -124,7 +129,7 @@ static int _usbh_hub_get_status(struct usbh_hub *hub, uint8_t *buffer)
     setup->wIndex = 0;
     setup->wLength = 2;
 
-    ret = usbh_control_transfer_xiuos(hub->parent, hub->parent->ep0, setup, hub->g_hub_buf);
+    ret = usbh_control_transfer_xiuos(hub->parent, hub->parent->ep0, setup, hub->g_hub_buf_phy);
     if (ret < 0) {
         return ret;
     }
@@ -146,7 +151,7 @@ static int _usbh_hub_get_portstatus(struct usbh_hub *hub, uint8_t port, struct h
     setup->wIndex = port;
     setup->wLength = 4;
 
-    ret = usbh_control_transfer_xiuos(hub->parent, hub->parent->ep0, setup, hub->g_hub_buf);
+    ret = usbh_control_transfer_xiuos(hub->parent, hub->parent->ep0, setup, hub->g_hub_buf_phy);
     if (ret < 0) {
         return ret;
     }
@@ -289,7 +294,7 @@ static int usbh_hub_set_depth(struct usbh_hub *hub, uint16_t depth)
         setup->wValue = depth;
         setup->wIndex = 0;
         setup->wLength = 0;
-		return usbh_roothub_control(hub->usb, setup, NULL);
+        return usbh_roothub_control(hub->usb, setup, NULL);
     } else {
         return _usbh_hub_set_depth(hub, depth);
     }    
@@ -312,6 +317,8 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
     struct usbh_bus *usb = usbh_get_bus_of_port(hport);
     int ret;
     int index;
+    uintptr_t vaddr, paddr;
+    int rc;
 
     index = usbh_hub_devno_alloc();
     if (index > (CONFIG_USBHOST_MAX_EXTHUBS + EXTHUB_FIRST_INDEX - 1)) {
@@ -326,6 +333,15 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
     hub->hub_addr = hport->dev_addr;
     hub->parent = hport;
     hub->index = index;
+
+    /* g_hub_buf allocate virtual address and physical address*/
+    rc = naive_mmap(&vaddr, &paddr, 32, false);
+    if(rc != 0){
+        USB_LOG_ERR("g_hub_buf allocate error, ret: %d\n", rc);
+        return -ENOMEM;
+    }
+    hub->g_hub_buf = (uint8_t *)vaddr;
+    hub->g_hub_buf_phy = (uint8_t *)paddr;
 
     hport->config.intf[intf].priv = hub;
 
@@ -642,8 +658,8 @@ static void usbh_hub_events(struct usbh_hub *hub)
                     child = &hub->child[port];
                     /** release child sources */
                     usbh_hubport_release(child);
-					
-					/** some USB 3.0 ip may failed to enable USB 2.0 port for USB 3.0 device */
+
+                    /** some USB 3.0 ip may failed to enable USB 2.0 port for USB 3.0 device */
                     USB_LOG_WRN("Failed to enable port %u\r\n", port + 1);
 
                     continue;

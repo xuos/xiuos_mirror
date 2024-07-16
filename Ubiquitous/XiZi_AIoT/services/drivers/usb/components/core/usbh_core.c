@@ -24,11 +24,16 @@ Modification: Extract the functions of the host controller to core.
 Author: AIIT XUOS Lab
 Modification: Modifying functions in usb core is related to xhci.
 
+4. Date: 2024-07-16
+Author: AIIT XUOS Lab
+Modification: usb core uses naive_mmap to assign virtual and physical addresses and match the relevant codes.
+
 *************************************************/
 
 #include "usbh_core.h"
 #include "usbh_hub.h"
 #include "usb_hc_xhci.h"
+#include "usyscall.h"
 
 struct usbh_class_info *usbh_class_info_table_begin = NULL;
 struct usbh_class_info *usbh_class_info_table_end = NULL;
@@ -553,7 +558,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wLength = 8;
 
     dev_desc = (struct usb_device_descriptor *)usb->ep0_request_buffer;
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, (uint8_t *)dev_desc);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, (uint8_t *)usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get device descriptor,errorcode:%d\r\n", ret);
         goto errout;
@@ -611,7 +616,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wIndex = 0;
     setup->wLength = USB_SIZEOF_DEVICE_DESC;
 
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get full device descriptor,errorcode:%d\r\n", ret);
         goto errout;
@@ -630,7 +635,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wIndex = 0;
     setup->wLength = USB_SIZEOF_CONFIG_DESC;
 
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get config descriptor,errorcode:%d\r\n", ret);
         goto errout;
@@ -647,7 +652,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wIndex = 0;
     setup->wLength = wTotalLength;
 
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get full config descriptor,errorcode:%d\r\n", ret);
         goto errout;
@@ -674,7 +679,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wIndex = 0x0409;
     setup->wLength = 255;
 
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get Manufacturer string,errorcode:%d\r\n", ret);
         goto errout;
@@ -689,7 +694,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wIndex = 0x0409;
     setup->wLength = 255;
 
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get get Product string,errorcode:%d\r\n", ret);
         goto errout;
@@ -704,7 +709,7 @@ int usbh_enumerate(struct usbh_hubport *hport)
     setup->wIndex = 0x0409;
     setup->wLength = 255;
 
-    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer);
+    ret = usbh_control_transfer_xiuos(hport, hport->ep0, setup, usb->ep0_request_buffer_phy);
     if (ret < 0) {
         USB_LOG_ERR("Failed to get get SerialNumber string,errorcode:%d\r\n", ret);
         goto errout;
@@ -810,6 +815,9 @@ void *usbh_find_class_instance(const char *devname)
 
 int usbh_initialize(uint32_t id, struct usbh_bus *usb)
 {
+    uintptr_t vaddr, paddr;
+    int rc;
+
     memset(usb, 0, sizeof(struct usbh_bus));
 
 #ifdef __ARMCC_VERSION /* ARM C Compiler */
@@ -836,6 +844,15 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
     usb->hub_event_head.next = NULL;
     usb->hub_class_head.next = NULL;
     usb->id = id;
+
+    /* ep0_request_buffer allocate virtual address and physical address*/
+    rc = naive_mmap(&vaddr, &paddr, CONFIG_USBHOST_REQUEST_BUFFER_LEN, false);
+    if(rc != 0){
+        USB_LOG_ERR("ep0_request_buffer allocate error, ret: %d\n", rc);
+        return -ENOMEM;
+    }
+    usb->ep0_request_buffer = (uint8_t *)vaddr;
+    usb->ep0_request_buffer_phy = (uint8_t *)paddr;
 
     usb_slist_add_tail(&usb_buses, &(usb->list));
     usbh_hub_initialize(usb);
