@@ -22,6 +22,7 @@ Modification: introduce message queue mechanism.
 #include <string.h>
 #include "usb_config.h"
 
+#define USB_OSAL_WAITING_FOREVER (0xFFFFFFFFU)
 
 typedef void *usb_osal_thread_t;
 typedef void *usb_osal_sem_t;
