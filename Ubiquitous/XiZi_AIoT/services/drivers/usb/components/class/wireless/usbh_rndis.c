@@ -321,6 +321,7 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
             usbh_hport_activate_epx(&rndis_class->bulkin, hport, ep_desc);
         } else {
             usbh_hport_activate_epx(&rndis_class->bulkout, hport, ep_desc);
+            rndis_class->ep_mps = ep_desc->wMaxPacketSize;
         }
     }
 

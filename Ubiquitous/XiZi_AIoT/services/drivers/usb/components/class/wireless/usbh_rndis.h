@@ -37,6 +37,7 @@ struct usbh_rndis {
     struct usbh_urb bulkout_urb; /* Bulk OUT urb */
     uint32_t request_id;
 
+    uint32_t ep_mps;
     uint32_t link_speed;
     bool link_status;
     uint8_t mac[6];

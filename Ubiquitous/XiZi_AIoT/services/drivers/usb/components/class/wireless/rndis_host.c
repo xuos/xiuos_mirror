@@ -17,6 +17,10 @@ Modification: Modify rndis_host.c according to
 2. Date: 2024-07-23
 Author: AIIT XUOS Lab
 Modification: rndis bulk transfer buffer uses physical addresses.
+
+3. Date: 2024-07-23
+Author: AIIT XUOS Lab
+Modification: Modify MessageLength in usbh_rndis_eth_tx, see https://github.com/cherry-embedded/CherryUSB.
 *************************************************/
 #include <usb_osal.h>
 #include "usbh_core.h"
@@ -41,9 +45,6 @@ Modification: rndis bulk transfer buffer uses physical addresses.
 #define RNDIS_ETH_BUFFER_LEN      (sizeof(rndis_data_packet_t) + USB_ETH_MTU + 42)
 /* The maximum number of concatenated REMOTE_NDIS_PACKET_MSG messages in a single bus transfer to it, see MaxPacketsPerTransfer in REMOTE_NDIS_INITIALIZE_CMPLT. */
 #define RNDIS_RXETH_BUFFER_LEN    (RNDIS_ETH_BUFFER_LEN * 1)
-
-#define RT_TRUE                         1               /**< boolean true  */
-#define RT_FALSE                        0               /**< boolean fails */
 
 /* Static Variable Definition*/
 static struct usbh_rndis *s_rndis_class_ptr;
@@ -99,12 +100,12 @@ static void usbh_rndis_data_recv_entry(void *pdata)
             }
             if (NDIS_MEDIA_STATE_CONNECTED == data[0]) {
                 s_rndis_class_ptr->link_status = true;
-                eth_device_linkchange(RT_TRUE);
+                eth_device_linkchange(true);
                 printf("linkup, drop pkg\r\n");
                 break;
             } else {
                 s_rndis_class_ptr->link_status = false;
-                eth_device_linkchange(RT_FALSE);
+                eth_device_linkchange(false);
             }
             usb_osal_msleep(100);
         }
@@ -211,12 +212,12 @@ int usbh_rndis_eth_tx(void *dataptr, size_t tot_len)
             }
             if (NDIS_MEDIA_STATE_CONNECTED == data[0]) {
                 s_rndis_class_ptr->link_status = true;
-                eth_device_linkchange(RT_TRUE);
+                eth_device_linkchange(true);
                 printf("linkup, drop pkg\r\n");
                 break;
             } else {
                 s_rndis_class_ptr->link_status = false;
-                eth_device_linkchange(RT_FALSE);
+                eth_device_linkchange(false);
             }
             usb_osal_msleep(100);
         }
@@ -239,11 +240,11 @@ int usbh_rndis_eth_tx(void *dataptr, size_t tot_len)
     buffer = (uint8_t *)(tx_buffer + sizeof(rndis_data_packet_t));
     memcpy(buffer, dataptr, tot_len);
 
-    /* send */
-    if ((hdr->MessageLength & 0x1FF) == 0) {
-        /* pad a dummy. */
+    /* if message length is the multiple of wMaxPacketSize, we should add a short packet to tell device transfer is over. */
+    if (!(hdr->MessageLength % s_rndis_class_ptr->ep_mps)) {
         hdr->MessageLength += 1;
     }
+
     return rndis_msg_data_send(s_rndis_class_ptr, (uint8_t *)tx_buffer_phy, hdr->MessageLength);
 }
 
