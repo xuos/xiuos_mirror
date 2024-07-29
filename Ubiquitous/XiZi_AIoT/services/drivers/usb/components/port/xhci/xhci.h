@@ -900,7 +900,19 @@ struct xhci_host {
 	uintptr_t       cmds_phy;
 	/** Event ring */
 	struct xhci_ring       *evts;
+	/* 
+	 * evts_addr holds the virtual address of the event ring, meanwhile cvts_phy keeps the value that should be writen to Event Ring 
+	 * Dequeue Pointer Register (XHCI_RUN_ERDP). 
+	 */
+	uintptr_t       evts_addr;
+	uintptr_t       evts_phy;
     struct xhci_er_seg     *eseg;
+	/* 
+	 * eseg_addr holds the virtual address of the event segment, meanwhile cseg_phy keeps the value that should be writen to Event Ring 
+	 * Segment Table Size Register (XHCI_RUN_ERSTBA). 
+	 */
+	uintptr_t       eseg_addr;
+	uintptr_t       eseg_phy;
 
 	struct xhci_endpoint   *cur_cmd_pipe;
 };
