@@ -26,8 +26,12 @@ Modification: Use usb_malloc, usb_free and usb_align functions
 #include <stdint.h>
 #include <string.h>
 #include "usb_config.h"
+#include "usyscall.h"
+
 
 #define USB_MEM_ALIGNX __attribute__((aligned(CONFIG_USB_ALIGN_SIZE)))
+
+#define MEM_POOL_SIZE 128
 
 void *usb_hc_malloc(size_t size);
 void usb_hc_free();
@@ -37,19 +41,25 @@ void *usb_hc_malloc_align(size_t align, size_t size);
 #define usb_free(ptr)                       usb_hc_free(ptr)
 #define usb_align(align, size)              usb_hc_malloc_align(align, size)  
 
-struct usb_dir_page{
-    uint64_t vir_addr;
-    uint64_t phy_addr;
-    uint32_t size;
-    uint32_t len;
-    uint32_t flag;
-    uint32_t headroom_len;
-}__PACKED;
+struct usb_mem_page{
+    uintptr_t vir_addr;
+    uintptr_t phy_addr;
 
-typedef struct usb_dir_page *usb_dir_page_t;
+};
 
-usb_dir_page_t usb_alloc_dir_page(int len, int flag, int headroom_len);
-void usb_free_dir_page(usb_dir_page_t page);
+struct usb_mem_pool{
+    int header;
+    int tail;
+    struct usb_mem_page pages[MEM_POOL_SIZE];
+};
+
+typedef struct usb_mem_page *usb_mem_page_t;
+typedef struct usb_mem_pool *usb_mem_pool_t;
+
+int usb_mem_pool_init();
+void usb_mem_pool_destory();
+usb_mem_page_t usb_alloc_mem_page();
+void usb_free_mem_page(usb_mem_page_t page);
 
 
 
