@@ -38,6 +38,10 @@ Modification: rewrite xhci functions to dock with USB core layer, so that the US
 2. Date: 2024-06-24
 Author: AIIT XUOS Lab
 Modification: rewrite xhci function usbh_get_port_speed to dock with USB core layer.
+
+3. Date: 2024-08-05
+Author: AIIT XUOS Lab
+Modification: Modify USB Device Initialization in xHCI code to apply to XiZi AIOT.
 *************************************************/
 #include "usb_hc_xhci.h"
 #include "usbh_hub.h"
@@ -686,7 +690,7 @@ int xhci_usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *set
                     return -EPIPE;
                 }
 
-                portsc = readl ( xhci->op + XHCI_OP_PORTSC ( port ) );
+                portsc = readl ( xhci->op_addr + XHCI_OP_PORTSC ( port ) );
                 switch (setup->wValue)
                 {
                     case HUB_PORT_FEATURE_ENABLE:
@@ -712,7 +716,7 @@ int xhci_usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *set
 
                 uint32_t pclear = portsc & XHCI_PORTSC_RW_MASK;
 				/* clear port status */
-				writel(pclear, xhci->op + XHCI_OP_PORTSC ( port ));
+				writel(pclear, xhci->op_addr + XHCI_OP_PORTSC ( port ));
 
                 break;
             case HUB_REQUEST_SET_FEATURE:
@@ -740,7 +744,7 @@ int xhci_usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *set
                     return -EPIPE;
                 }
 
-                portsc = readl ( xhci->op + XHCI_OP_PORTSC ( port ) );
+                portsc = readl ( xhci->op_addr + XHCI_OP_PORTSC ( port ) );
                 status = 0;
 
                 if (portsc & XHCI_PORTSC_CSC)
@@ -750,7 +754,7 @@ int xhci_usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *set
 
                     /* always clear all the status change bits */
                     uint32_t temp = portsc & ( XHCI_PORTSC_PRESERVE | XHCI_PORTSC_CHANGE );
-                    writel ( temp, xhci->op + XHCI_OP_PORTSC ( port ) );
+                    writel ( temp, xhci->op_addr + XHCI_OP_PORTSC ( port ) );
                 }
 
                 if (portsc & XHCI_PORTSC_PEC)
@@ -816,12 +820,23 @@ int xhci_usbh_roothub_control(struct usbh_bus *usb, struct usb_setup_packet *set
     return 0;
 }
 
-// TODO:
 uint8_t xhci_usbh_get_port_speed(struct usbh_hub *hub, const uint8_t port)
 {
-    return 0;
-}
+    USB_ASSERT(hub);
+    struct usbh_bus *usb = hub->usb;
+    USB_ASSERT(usb && usb->priv);
+    struct xhci_host *xhci = usb->priv;
 
+    if (hub->is_roothub) {
+        return xhci_root_speed(xhci, port);
+    } else {
+        struct usbh_hubport *roothub_port = usbh_root_hub_port(&(hub->child[port]));
+        /* TODO, hanlde TT for low-speed device on high-speed hub, but it doesn't matter, since
+         we haven't well handle hub yet */
+        USB_ASSERT(roothub_port);
+        return xhci_root_speed(xhci, roothub_port->port);
+    }
+}
 
 int xhci_usbh_ep_pipe_reconfigure(struct usbh_bus *usb, usbh_pipe_t pipe, uint8_t dev_addr, uint8_t mtu, uint8_t speed){
     struct xhci_endpoint *ppipe = (struct xhci_endpoint *)pipe;

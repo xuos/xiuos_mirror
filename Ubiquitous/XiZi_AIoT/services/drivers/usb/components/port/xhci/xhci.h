@@ -799,6 +799,8 @@ struct xhci_slot {
 	unsigned int id;
 	/** Slot context */
 	struct xhci_slot_context *context;
+	uintptr_t context_vir;
+	uintptr_t context_phy;
 
 	/** Route string */
 	unsigned int route;
