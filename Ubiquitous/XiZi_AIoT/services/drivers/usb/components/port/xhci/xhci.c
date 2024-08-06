@@ -2711,7 +2711,7 @@ static void xhci_transfer ( struct xhci_host *xhci,
     uint32_t eidx;
     int rc;
 
-    vir_addr = usb_mem_page_phy2vir(trb->transfer);
+    vir_addr = usb_mem_data_page_phy2vir(trb->transfer);
 
 #if 0
     if(!vir_addr)

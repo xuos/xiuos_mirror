@@ -83,11 +83,11 @@ mmap_error:
 
 
 void usb_mem_data_pool_destory(){
-    
+
 }
 
 
-int usb_alloc_mem_page(usb_mem_page_t page){
+int usb_alloc_mem_data_page(usb_mem_page_t page){
     usb_mem_page_t selected_page;
     int header, tail;
 
@@ -117,7 +117,7 @@ int usb_alloc_mem_page(usb_mem_page_t page){
 
 
 
-void usb_free_mem_page(usb_mem_page_t page){
+void usb_free_mem_data_page(usb_mem_page_t page){
     usb_mem_page_t selected_page;
     int header, tail;
 
@@ -157,7 +157,7 @@ int usb_used_page_num_mem_pool(){
 }
 
 
-uintptr_t usb_mem_page_phy2vir(uintptr_t phy_addr){
+uintptr_t usb_mem_data_page_phy2vir(uintptr_t phy_addr){
     int header, used_num, cnt;
     uintptr_t vir_addr = 0;
 
