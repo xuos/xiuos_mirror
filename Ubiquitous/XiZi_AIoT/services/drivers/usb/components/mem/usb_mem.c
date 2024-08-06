@@ -55,7 +55,7 @@ void usb_hc_free(void* ptr){
         free(ptr);
 }
 
-int usb_mem_pool_init(){
+int usb_mem_data_pool_init(){
     int rc, count;
     uintptr_t phy_addr, vir_addr;
 
@@ -80,6 +80,12 @@ mmap_error:
     return -1;
 
 }
+
+
+void usb_mem_data_pool_destory(){
+    
+}
+
 
 int usb_alloc_mem_page(usb_mem_page_t page){
     usb_mem_page_t selected_page;

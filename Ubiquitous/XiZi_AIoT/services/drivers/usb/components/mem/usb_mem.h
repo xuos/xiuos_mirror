@@ -56,8 +56,8 @@ struct usb_mem_pool{
 typedef struct usb_mem_page *usb_mem_page_t;
 typedef struct usb_mem_pool *usb_mem_pool_t;
 
-int usb_mem_pool_init();
-void usb_mem_pool_destory();
+int usb_mem_data_pool_init();
+void usb_mem_data_pool_destory();
 int usb_alloc_mem_page(usb_mem_page_t page);
 void usb_free_mem_page(usb_mem_page_t page);
 int usb_used_page_num_mem_pool();
