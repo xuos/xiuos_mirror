@@ -859,6 +859,9 @@ int xhci_usbh_pipe_alloc(usbh_pipe_t *pipe, const struct usbh_endpoint_cfg *ep_c
     struct usbh_hubport *hport = ep_cfg->hport;
     struct xhci_endpoint *ppipe = usb_align(XHCI_RING_SIZE, sizeof(struct xhci_endpoint));
     struct xhci_slot *slot;
+	uintptr_t ring_vir;
+	uintptr_t ring_phy;
+	size_t len;
 
     if (NULL == ppipe) {
         return -ENOMEM;
@@ -876,6 +879,19 @@ int xhci_usbh_pipe_alloc(usbh_pipe_t *pipe, const struct usbh_endpoint_cfg *ep_c
     ppipe->interval = ep_cfg->ep_interval;
     ppipe->ep_type = ep_cfg->ep_type;
     ppipe->burst = 0U;
+
+	/* Allocate xHCI ring */
+	len = sizeof(*ppipe->ep_reqs);
+	rc = naive_mmap(&ring_vir, &ring_phy, len, false);
+	if(rc != 0){
+		USB_LOG_ERR("XHCI %s could not allocate xhci device context\n", xhci->name );
+		rc = -ENOMEM;
+		goto failed;
+	}
+	ppipe->ep_reqs_vir = ring_vir;
+	ppipe->ep_reqs_phy = ring_phy;
+	ppipe->ep_reqs = (struct xhci_ring *)ring_vir;
+	memset ( ppipe->ep_reqs, 0, len );
 
     if (ppipe->address == 0) { /* if try to allocate ctrl ep, open device first */
         USB_LOG_DBG("allocate device for port-%d \r\n", hport->port);
@@ -943,7 +959,66 @@ int xhci_usbh_pipe_free(usbh_pipe_t pipe){
 
 
 int xhci_usbh_submit_urb(struct usbh_urb *urb){
-    return 0;
+    int ret = 0;
+    if (!urb || !urb->pipe) {
+        return -EINVAL;
+    }
+
+    struct xhci_endpoint *ppipe = (struct xhci_endpoint *)urb->pipe;
+    struct xhci_host *xhci = ppipe->xhci;
+    struct usb_setup_packet *setup = urb->setup;
+    size_t flags = usb_osal_enter_critical_section();
+
+    urb->errorcode = -EBUSY;
+    urb->actual_length = 0U;
+
+    ppipe->urb = urb;
+    ppipe->timeout = urb->timeout;
+    if (ppipe->timeout > 0) {
+        ppipe->waiter = true;
+    } else {
+        ppipe->waiter = false;
+    }
+
+    usb_osal_leave_critical_section(flags);
+    switch (ppipe->ep_type) {
+        case USB_ENDPOINT_TYPE_CONTROL:
+            USB_ASSERT(setup);
+            if (setup->bRequest == USB_REQUEST_SET_ADDRESS) {
+                /* Set address command sent during xhci_alloc_pipe. */
+                goto skip_req;
+            }
+
+            USB_LOG_DBG("%s request-%d.\n", __func__, setup->bRequest);
+            xhci_endpoint_message(ppipe, setup, urb->transfer_buffer, urb->transfer_buffer_length);
+            break;
+        case USB_ENDPOINT_TYPE_INTERRUPT:
+        case USB_ENDPOINT_TYPE_BULK:
+            xhci_endpoint_stream(ppipe, urb->transfer_buffer, urb->transfer_buffer_length);
+            break;
+        default:
+            USB_ASSERT(0U);
+            break;
+    }
+
+    /* wait all ring handled by xHc */
+//    int cc = xhci_event_wait(xhci, ppipe, &ppipe->reqs);
+    int cc = xhci_event_wait(xhci, ppipe, ppipe->ep_reqs);
+    if ((cc != XHCI_CMPLT_SUCCESS) &&
+        !((cc == XHCI_CMPLT_TIMEOUT) && (ppipe->ep_type == USB_ENDPOINT_TYPE_INTERRUPT)))
+    {
+        /* ignore transfer timeout for interrupt type */
+        USB_LOG_ERR("%s: xfer failed (cc %d).\n", __func__, cc);
+        ret = -1;
+        urb->errorcode = cc;
+        goto errout_timeout;
+    }
+
+skip_req:
+errout_timeout:
+    /* Timeout will run here */
+    usbh_kill_urb(urb);
+    return ret;
 }
 
 

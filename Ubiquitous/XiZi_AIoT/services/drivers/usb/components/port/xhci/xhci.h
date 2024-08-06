@@ -758,6 +758,10 @@ struct xhci_er_seg {
 /** An xHCI endpoint */
 struct xhci_endpoint {
     struct xhci_ring     reqs; /* DO NOT MOVE reqs from structure beg */
+	/** xHCI ring */
+	struct xhci_ring    *ep_reqs;
+	uintptr_t           ep_reqs_vir;
+	uintptr_t           ep_reqs_phy;
 	/** xHCI device */
 	struct xhci_host   *xhci;
 	/** xHCI slot */

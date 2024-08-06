@@ -32,7 +32,7 @@ Modification: replant and redefine some xhci data structure, so that the cherryU
 
 2. Date: 2024-08-05
 Author: AIIT XUOS Lab
-Modification: Modify Command TRB code to apply to XiZi AIOT.
+Modification: Modify Command TRB and Transfer TRB code to apply to XiZi AIOT.
 *************************************************/
 
 #include "usbh_core.h"
@@ -1884,7 +1884,8 @@ static void xhci_address_device_input ( struct xhci_host *xhci,
 		bit[63:4] tr dequeue pointer
 		bit[0] dequeue cycle state
 	*/
-	ep_ctx->dequeue = CPU_TO_LE64 ( (uint64_t)( (uintptr_t)&endpoint->reqs.ring[0] ) | XHCI_EP_DCS );
+//	ep_ctx->dequeue = CPU_TO_LE64 ( (uint64_t)( (uintptr_t)&endpoint->reqs.ring[0] ) | XHCI_EP_DCS );
+	ep_ctx->dequeue = CPU_TO_LE64 ( (uint64_t)( (uintptr_t)endpoint->ep_reqs_phy ) | XHCI_EP_DCS );
 	ep_ctx->trb_len = CPU_TO_LE16 ( XHCI_EP0_TRB_LEN );	/* bit[15:0] average trb length */
 }
 
@@ -2229,8 +2230,9 @@ static void xhci_configure_endpoint_input ( struct xhci_host *xhci,
 	ep_ctx->type = endpoint->ctx_type;
 	ep_ctx->burst = endpoint->burst;
 	ep_ctx->mtu = CPU_TO_LE16 ( endpoint->mtu ); /* bit[31:16] max packet size */
-	ep_ctx->dequeue = CPU_TO_LE64 ( (uint64_t)( (uintptr_t)&(endpoint->reqs.ring[0]) ) | XHCI_EP_DCS );
-	
+//	ep_ctx->dequeue = CPU_TO_LE64 ( (uint64_t)( (uintptr_t)&(endpoint->reqs.ring[0]) ) | XHCI_EP_DCS );
+	ep_ctx->dequeue = CPU_TO_LE64 ( (uint64_t)( (uintptr_t)endpoint->ep_reqs_phy ) | XHCI_EP_DCS );
+
 	/* TODO: endpoint attached on hub may need different setting here */
 	if (endpoint->ep_type == USB_ENDPOINT_TYPE_BULK) {
 		ep_ctx->trb_len = CPU_TO_LE16 ( 256U ); /* bit[15:0] average trb length */
@@ -2359,15 +2361,16 @@ int xhci_ctrl_endpoint_open ( struct xhci_host *xhci, struct xhci_slot *slot, st
 	ep->ctx_type = XHCI_EP_TYPE_CONTROL;
 	ep->context = ( ( ( void * ) slot->context ) +
 			      xhci_device_context_offset ( xhci, ctx ) );
-	ep->reqs.cs = 1; /* cycle state = 1 */
+//	ep->reqs.cs = 1; /* cycle state = 1 */
+	ep->ep_reqs->cs = 1; /* cycle state = 1 */
 
 	USB_LOG_DBG("XHCI %s slot %d endpoint 0x%x ep type %d xhci ep type 0x%x\n",
 		xhci->name, slot->id, ep->address, ep->ep_type, 
 		(ep->ctx_type >> 3) );
 
 	USB_LOG_DBG("XHCI %s slot %d ctx %d ring [%08lx,%08lx)\n",
-		xhci->name, slot->id, ctx,  ( ep->reqs.ring ),
-		(  ( ep->reqs.ring ) + sizeof(ep->reqs.ring) ) );
+		xhci->name, slot->id, ctx,  ( ep->ep_reqs->ring ),
+		(  ( ep->ep_reqs->ring ) + sizeof(ep->ep_reqs->ring) ) );
 
 	return 0;
 }
@@ -2427,7 +2430,8 @@ int xhci_work_endpoint_open ( struct xhci_host *xhci, struct xhci_slot *slot, st
 	ep->ctx_type = ctx_type;
 	ep->context = ( ( ( void * ) slot->context ) +
 			      xhci_device_context_offset ( xhci, ctx ) );
-	ep->reqs.cs = 1; /* cycle state = 1 */
+//	ep->reqs.cs = 1; /* cycle state = 1 */
+	ep->ep_reqs->cs = 1; /* cycle state = 1 */
 
 	USB_LOG_DBG("XHCI %s slot %d endpoint 0x%x ep type %d xhci ep type 0x%x\n",
 		xhci->name, slot->id, ep->address, ep->ep_type, 
@@ -2439,8 +2443,8 @@ int xhci_work_endpoint_open ( struct xhci_host *xhci, struct xhci_slot *slot, st
 	}
 
 	USB_LOG_DBG("XHCI %s slot %d ctx %d ring [%08lx,%08lx)\n",
-		xhci->name, slot->id, ctx,  ( ep->reqs.ring ),
-		(  ( ep->reqs.ring ) + sizeof(ep->reqs.ring) ) );
+		xhci->name, slot->id, ctx,  ( ep->ep_reqs->ring ),
+		(  ( ep->ep_reqs->ring ) + sizeof(ep->ep_reqs->ring) ) );
 
 	return 0;
  err_configure_endpoint:
@@ -2504,7 +2508,8 @@ void xhci_endpoint_message ( struct xhci_endpoint *ep,
 		setup->direction = ( input ? XHCI_SETUP_IN : XHCI_SETUP_OUT );
 	}
 
-	xhci_trb_queue(&(ep->reqs), &trb);
+//	xhci_trb_queue(&(ep->reqs), &trb);
+	xhci_trb_queue(ep->ep_reqs, &trb);
 
 	/* Construct data stage TRB, if applicable */
 	if (datalen > 0) {
@@ -2516,7 +2521,8 @@ void xhci_endpoint_message ( struct xhci_endpoint *ep,
 		data->type = XHCI_TRB_DATA; /* bit[15:10] trb type */
 		data->direction = ( input ? XHCI_DATA_IN : XHCI_DATA_OUT ); /* bit[16] Direction, 0 = OUT, 1 = IN */
 
-		xhci_trb_queue(&(ep->reqs), &trb);
+//		xhci_trb_queue(&(ep->reqs), &trb);
+		xhci_trb_queue(ep->ep_reqs, &trb);
 	}
 
 	status = &(trb.status);
@@ -2526,7 +2532,8 @@ void xhci_endpoint_message ( struct xhci_endpoint *ep,
 	status->direction =
 		( ( datalen && input ) ? XHCI_STATUS_OUT : XHCI_STATUS_IN );
 
-	xhci_trb_queue(&(ep->reqs), &trb);
+//	xhci_trb_queue(&(ep->reqs), &trb);
+	xhci_trb_queue(ep->ep_reqs, &trb);
 
     /* pass command trb to hardware */
 //	DSB();
@@ -2575,7 +2582,8 @@ void xhci_endpoint_stream ( struct xhci_endpoint *ep,
 	normal->type = XHCI_TRB_NORMAL;
 	normal->flags = XHCI_TRB_IOC;
 
-	xhci_trb_queue(&(ep->reqs), trb);
+//	xhci_trb_queue(&(ep->reqs), trb);
+	xhci_trb_queue(ep->ep_reqs, trb);
 
     /* pass command trb to hardware */
 //	DSB();
