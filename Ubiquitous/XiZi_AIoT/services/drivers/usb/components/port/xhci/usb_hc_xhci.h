@@ -41,6 +41,10 @@ Modification: rewrite xhci functions to dock with USB core layer, so that the xh
 #include "xhci.h"
 #include "usbh_core.h"
 
+#include "libipc.h"
+#include "libserial.h"
+#include "usyscall.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -160,6 +164,9 @@ __WEAK int usb_hc_get_register_id(unsigned long base_addr);
 
 __WEAK unsigned long usb_hc_get_register_vir_base(uint32_t id);
 
+int bind_xhci_intr(void *para);
+
+IPC_SERVICES(IpcXhciIntrHandler, Ipc_xhci_intr);
 
 #ifdef __cplusplus
 }

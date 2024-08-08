@@ -47,9 +47,7 @@ Modification: Modify USB Device Initialization in xHCI code to apply to XiZi AIO
 #include "usbh_hub.h"
 #include "xhci.h"
 
-#include "libipc.h"
-#include "libserial.h"
-#include "usyscall.h"
+
 
 /************************** Constant Definitions *****************************/
 
@@ -1061,3 +1059,14 @@ int IPC_DO_SERVE_FUNC(Ipc_wait_xhci_intr)(void* ignore)
 IPC_SERVER_INTERFACE(Ipc_xhci_intr, 1);
 // IPC_SERVER_THREAD_INTERFACE(Ipc_wait_xhci_intr, 1);
 // IPC_SERVER_REGISTER_INTERFACES(IpcXhciIntrHandler, 2, Ipc_xhci_intr, Ipc_wait_xhci_intr);
+IPC_SERVER_REGISTER_INTERFACES(IpcXhciIntrHandler, 1, Ipc_xhci_intr);
+
+int bind_xhci_intr(void *para){
+
+    if (register_irq(USB3_0_INTERRUPT_NO, Ipc_xhci_intr) < 0) {
+        printf("bind failed!\n");
+        exit(1);
+    }
+
+    return 0;
+}
