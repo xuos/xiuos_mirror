@@ -818,6 +818,8 @@ struct xhci_slot {
 	unsigned int tt_id;
 	/** Transaction translator port */
 	unsigned int tt_port;
+	/** Thread ID of the thread that is created to process xhci interrupt */
+	unsigned int tid_intr;
 
 	/** Endpoints, indexed by context ID */
 	struct xhci_endpoint *endpoint[XHCI_CTX_END];
