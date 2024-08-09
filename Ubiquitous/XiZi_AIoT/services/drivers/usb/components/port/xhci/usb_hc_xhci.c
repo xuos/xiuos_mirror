@@ -1098,7 +1098,17 @@ int create_xhci_intr_service(void *para){
     }
 
 
- //   tid = thread();
+    tid = thread(bind_xhci_intr, "xhci_intr_procedure", para);
+
+/* Create thread error! */
+    if(tid < 0){
+        return -1;
+    }else if(tid > 0){
+        xhci->tid_intr = tid;
+    }else{
+/* Child thread. do nothing except for the interrupt processing function. */        
+    }
+
 
     return 0;
 }
