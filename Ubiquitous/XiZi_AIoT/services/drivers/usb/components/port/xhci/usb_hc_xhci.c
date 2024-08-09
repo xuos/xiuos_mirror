@@ -1085,3 +1085,7 @@ int bind_xhci_intr(void *para){
 
     return 0;
 }
+
+int create_xhci_intr_service(void *para){
+    return 0;
+}

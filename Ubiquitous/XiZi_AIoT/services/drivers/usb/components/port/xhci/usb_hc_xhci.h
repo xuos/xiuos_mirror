@@ -165,6 +165,7 @@ __WEAK int usb_hc_get_register_id(unsigned long base_addr);
 __WEAK unsigned long usb_hc_get_register_vir_base(uint32_t id);
 
 int bind_xhci_intr(void *para);
+int create_xhci_intr_service(void *para);
 
 IPC_SERVICES(IpcXhciIntrHandler, Ipc_xhci_intr);
 
