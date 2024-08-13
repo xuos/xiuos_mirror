@@ -1,5 +1,6 @@
 include $(KERNEL_ROOT)/services/net/net_server/lwip.mk
 objs += sys_arch.o ethernetif.o
+objs += $(KERNEL_ROOT)/services/drivers/usb/usb_service/rndis_service.o
 
 
 arch: ${objs}

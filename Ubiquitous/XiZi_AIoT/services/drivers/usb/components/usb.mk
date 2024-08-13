@@ -36,6 +36,7 @@ INC_DIR = 	-I$(KERNEL_ROOT)/services/drivers/usb/ \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/osal \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/port \
 		-I$(KERNEL_ROOT)/services/drivers/usb/components/port/xhci \
+		-I$(KERNEL_ROOT)/services/drivers/usb/usb_service \
 		-I$(KERNEL_ROOT)/services//semaphore \
 		-I$(KERNEL_ROOT)/services/lib/ipc \
 		-I$(KERNEL_ROOT)/services/lib/memory \
