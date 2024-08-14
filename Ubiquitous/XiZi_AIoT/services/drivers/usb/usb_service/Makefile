@@ -1,6 +1,7 @@
 include $(KERNEL_ROOT)/services/drivers/usb/components/usb.mk
 
 objs = usb_host.o
+objs += $(KERNEL_ROOT)/services/net/libnet/lwip_rndis_service.o
 
 all: ${objs} 
 	@echo "generate $^"

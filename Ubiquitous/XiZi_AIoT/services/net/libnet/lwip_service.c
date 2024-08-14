@@ -76,3 +76,9 @@ IPC_INTERFACE(Ipc_setsockopt, 5, s, level, optname, optval, optlen, sizeof(int),
 int ipc_setsockopt(struct Session* session, int s, int level, int optname, void *optval, socklen_t optlen){
     return IPC_CALL(Ipc_setsockopt)(session, &s, &level, &optname, optval, &optlen);
 }
+
+// The interface between lwip and rndis
+IPC_INTERFACE(Ipc_lwip_rndis_data_recv, 2, dataptr, len, *(size_t *)len, sizeof(size_t));
+int ipc_lwip_rndis_data_recv(struct Session* session, void *dataptr, size_t len){
+    return IPC_CALL(Ipc_lwip_rndis_data_recv)(session, dataptr, &len);
+}

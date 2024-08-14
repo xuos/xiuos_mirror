@@ -17,6 +17,6 @@
 #define NETIF_ENET_INIT_FUNC ethernetif_init
 
 err_t ethernetif_init(struct netif *netif);
-void ethernetif_input(struct netif *netif);
+int lwip_rndis_data_recv(void *dataptr, size_t len);
 
 #endif

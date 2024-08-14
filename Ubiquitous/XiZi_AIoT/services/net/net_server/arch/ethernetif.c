@@ -26,6 +26,9 @@
 #define IFNAME0 'e'
 #define IFNAME1 'n'
 
+/* the lwip network interface */
+struct netif *g_netif = NULL;
+
 /* IPC rndis client */
 struct Session *g_session_rndis = NULL;
 
@@ -137,13 +140,27 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
  * packet from the interface into the pbuf.
  *
  * @param netif the lwip network interface structure for this ethernetif
+ * @param dataptr the received data
+ * @param len the length of received data
  * @return a pbuf filled with the received packet (including MAC header)
  *         NULL on memory error
  */
-static struct pbuf* low_level_input(struct netif *netif)
+static struct pbuf* low_level_input(struct netif *netif, void *dataptr, size_t len)
 {
-  struct pbuf *p=NULL, *q=NULL;
-  return p;
+    struct pbuf *p=NULL, *q=NULL;
+    int payload_offset = 0;
+
+    /* allocate buffer */
+    p = pbuf_alloc(PBUF_RAW, len, PBUF_POOL);  //cherryusb 0.10.2
+    if (p != NULL) {
+        for (q = p; q != NULL; q = q->next) {
+            /* Copy the received frame into buffer from memory pointed by the current ETHERNET DMA Rx descriptor */
+            memcpy(q->payload, dataptr + payload_offset, q->len);
+            payload_offset += q->len;
+        }
+    }
+
+    return p;
 }
 
 /**
@@ -154,13 +171,15 @@ static struct pbuf* low_level_input(struct netif *netif)
  * the appropriate input function is called.
  *
  * @param netif the lwip network interface structure for this ethernetif
+ * @param dataptr the received data
+ * @param len the length of received data
  */
-void ethernetif_input(struct netif *netif)
+void ethernetif_input(struct netif *netif, void *dataptr, size_t len)
 {
   struct pbuf *p;
 
   /* move received packet into a new pbuf */
-  p = low_level_input(netif);
+  p = low_level_input(netif, dataptr, len);
   /* if no packet could be read, silently ignore this */
   if (p != NULL) {
     /* pass all packets to ethernet_input, which decides what packets it supports */
@@ -170,6 +189,22 @@ void ethernetif_input(struct netif *netif)
       p = NULL;
     }
   }
+}
+
+/**
+ * This function should be called when a packet is ready to be read
+ * from the interface. It uses the function ethernetif_input() that
+ * should handle the received data.
+ *
+ * @param dataptr received data
+ * @param len length of received data
+ * @return lwIP error code
+ */
+int lwip_rndis_data_recv(void *dataptr, size_t len)
+{
+    struct netif *netif = g_netif;
+    ethernetif_input(netif, dataptr, len);
+    return ERR_OK;
 }
 
 /**
@@ -233,7 +268,10 @@ err_t ethernetif_init(struct netif *netif)
   /* initialize the hardware */
   low_level_init(netif);
 
+  g_netif = netif;
+
   ipc_rndis_client_init();
+
   return ERR_OK;
 }
 

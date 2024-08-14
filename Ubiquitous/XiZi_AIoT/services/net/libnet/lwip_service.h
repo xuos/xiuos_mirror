@@ -9,12 +9,15 @@
  * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
  * See the Mulan PSL v2 for more details.
  */
+#ifndef LWIP_SERVICE_H
+#define LWIP_SERVICE_H
 
 #include "libipc.h"
 #include "lwip/sockets.h"
 
 IPC_SERVICES(IpcLWIPServer, Ipc_socket, Ipc_bind,Ipc_connect,Ipc_listen,Ipc_accept,
-            Ipc_read, Ipc_recv, Ipc_recfrom, Ipc_sendto, Ipc_send, Ipc_write, Ipc_close, Ipc_setsockopt)
+            Ipc_read, Ipc_recv, Ipc_recfrom, Ipc_sendto, Ipc_send, Ipc_write, Ipc_close, Ipc_setsockopt,
+            Ipc_lwip_rndis_data_recv)
 
 int ipc_socket(struct Session* session,
              int domain, int type, int protocol);
@@ -42,3 +45,8 @@ ssize_t ipc_write(struct Session* session, int s, void *data, size_t size);
 int ipc_close(struct Session* session, int s);
 
 int ipc_setsockopt(struct Session* session, int s, int level, int optname, void *optval, socklen_t optlen);
+
+// The interface between lwip and rndis
+int ipc_lwip_rndis_data_recv(struct Session* session, void *dataptr, size_t len);
+
+#endif /* LWIP_SERVICE_H */
