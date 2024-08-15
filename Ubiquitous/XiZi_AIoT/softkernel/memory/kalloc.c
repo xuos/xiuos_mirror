@@ -43,12 +43,13 @@ bool module_phymem_init()
     uintptr_t kern_freemem_end = PHY_USER_FREEMEM_BASE;
     uintptr_t user_freemem_start = PHY_USER_FREEMEM_BASE;
     uintptr_t user_freemem_end = PHY_MEM_STOP;
+    user_phy_freemem_buddy.pages = NULL;
     KBuddySysInit(&kern_virtmem_buddy, kern_freemem_start, kern_freemem_end);
     KBuddyInit(&user_phy_freemem_buddy, user_freemem_start, user_freemem_end);
     return true;
 }
 
-char* kalloc(size_t size)
+char* kalloc(uintptr_t size)
 {
     char* mem_alloc = KBuddyAlloc(&kern_virtmem_buddy, size);
     if (mem_alloc == NULL) {
@@ -66,6 +67,11 @@ char* kalloc(size_t size)
 bool kfree(char* vaddr)
 {
     return KBuddyFree(&kern_virtmem_buddy, V2P_WO(vaddr));
+}
+
+bool raw_kfree(char* paddr)
+{
+    return KBuddyFree(&kern_virtmem_buddy, paddr);
 }
 
 char* raw_alloc(size_t size)

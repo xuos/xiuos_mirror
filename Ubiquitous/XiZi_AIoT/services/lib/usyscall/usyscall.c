@@ -15,11 +15,12 @@
 int spawn(struct Session* session, int fd, ipc_read_fn ipc_read, ipc_fsize_fn ipc_fsize, char* name, char** argv)
 {
     /* read elf image */
+    int max_communicate_size = session->capacity - 0x1000;
     int file_size = ipc_fsize(session, fd);
     void* img = malloc(file_size);
     int read_len = 0;
     while (read_len < file_size) {
-        int cur_read_len = file_size - read_len < 4096 ? file_size - read_len : 4096;
+        int cur_read_len = file_size - read_len < max_communicate_size ? file_size - read_len : max_communicate_size;
         if (cur_read_len < 0) {
             return -1;
         }
@@ -99,6 +100,20 @@ int show_mem()
 int show_cpu()
 {
     return syscall(SYSCALL_SYS_STATE, SYS_STATE_SHOW_CPU_INFO, 0, 0, 0);
+}
+
+uintptr_t get_second()
+{
+    sys_state_info info;
+    syscall(SYSCALL_SYS_STATE, SYS_STATE_GET_CURRENT_SECOND, (intptr_t)&info, 0, 0);
+    return info.current_second;
+}
+
+uintptr_t get_tick()
+{
+    sys_state_info info;
+    syscall(SYSCALL_SYS_STATE, SYS_STATE_GET_CURRENT_TICK, (intptr_t)&info, 0, 0);
+    return info.current_tick;
 }
 
 uintptr_t mmap(uintptr_t vaddr, uintptr_t paddr, int len, bool is_dev)

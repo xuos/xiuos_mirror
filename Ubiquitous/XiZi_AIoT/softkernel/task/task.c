@@ -179,6 +179,19 @@ static void _dealloc_task_cb(struct Thread* task)
 
     /* free memspace if needed to */
     if (task->memspace != NULL) {
+        // awake deamon in this memspace
+        if (task->memspace->thread_to_notify != NULL) {
+            if (task->memspace->thread_to_notify != task) {
+                if (task->memspace->thread_to_notify->state == BLOCKED) {
+                    xizi_task_manager.task_unblock(task->memspace->thread_to_notify);
+                } else {
+                    task->memspace->thread_to_notify->advance_unblock = true;
+                }
+            } else if (task->memspace->thread_to_notify == task) {
+                task->memspace->thread_to_notify = NULL;
+            }
+        }
+
         doubleListDel(&task->memspace_list_node);
         /* free memspace if thread is the last one using it */
         if (IS_DOUBLE_LIST_EMPTY(&task->memspace->thread_list_guard)) {
@@ -290,13 +303,8 @@ static void _scheduler(struct SchedulerRightGroup right_group)
         /* if there's not a runnable task, wait for one */
         if (next_task == NULL) {
             xizi_leave_kernel();
-            // there is no task to run, into low power mode
-            cpu_into_low_power();
-
             /* leave kernel for other cores, so they may create a runnable task */
             xizi_enter_kernel();
-            // activate cpu
-            cpu_leave_low_power();
             continue;
         }
 
@@ -342,7 +350,7 @@ static void _task_unblock(struct Thread* task)
     assert(task->state == BLOCKED);
     task_node_leave_list(task);
     task->state = READY;
-    task_node_add_to_ready_list_head(task);
+    task_node_add_to_ready_list_back(task);
 }
 
 /// @brief  @warning not tested function
@@ -381,8 +389,9 @@ struct XiziTaskManager xizi_task_manager = {
     .set_cur_task_priority = _set_cur_task_priority
 };
 
-bool module_task_manager_init(void)
+bool module_task_manager_init(TraceTag* softkernel_tag)
 {
+    CreateResourceTag(&xizi_task_manager.tag, softkernel_tag, "KTaskManager", TRACER_OWNER, &xizi_task_manager);
     xizi_task_manager.init();
     return true;
 }
