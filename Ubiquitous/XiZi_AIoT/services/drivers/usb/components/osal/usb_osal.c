@@ -338,3 +338,9 @@ void usb_osal_msleep(uint32_t delay){
         
     }
 }
+
+
+void usb_assert(const char *filename, int linenum){
+    printf("%s, %d\n", filename, linenum);
+    exit(-1);
+}
