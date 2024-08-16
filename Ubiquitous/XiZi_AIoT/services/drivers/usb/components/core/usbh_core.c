@@ -884,6 +884,10 @@ int usbh_control_transfer_xiuos(struct usbh_hubport *hport, usbh_pipe_t pipe, st
     int ret;
 
     urb = usb_malloc(sizeof(struct usbh_urb));
+    if (NULL == urb) {
+        USB_LOG_ERR("No memory to alloc for usbh_urb\r\n");
+        return -ENOMEM;
+    }
     memset(urb, 0, sizeof(struct usbh_urb));
 
     usbh_control_urb_fill_xiuos(urb, hport, pipe, setup, buffer, setup->wLength, CONFIG_USBHOST_CONTROL_TRANSFER_TIMEOUT, NULL, NULL);

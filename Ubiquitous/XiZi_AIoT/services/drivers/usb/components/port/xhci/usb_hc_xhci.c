@@ -869,6 +869,7 @@ int xhci_usbh_pipe_alloc(usbh_pipe_t *pipe, const struct usbh_endpoint_cfg *ep_c
     struct usb_mem_page ring_page;
 
     if (NULL == ppipe) {
+        USB_LOG_ERR("XHCI %s could not allocate xhci endpoint\n", xhci->name );
         return -ENOMEM;
     }
 

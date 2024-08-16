@@ -1,9 +1,13 @@
 #include "usb_host.h"
 #include "usb_mem.h"
+#include "usb_hc_xhci.h"
 #include "usyscall.h"
 #include "libipc.h"
 #include "rndis_service.h"
 #include "lwip_rndis_service.h"
+#include <stdlib.h>
+
+static struct usbh_bus usb[USB3_NUM];
 
 /* IPC rndis server */
 int IPC_DO_SERVE_FUNC(Ipc_usbh_rndis_eth_tx)(void *dataptr, size_t *tot_len){
@@ -19,7 +23,7 @@ IPC_SERVER_INTERFACE(Ipc_usbh_rndis_eth_control, 3);
 
 IPC_SERVER_REGISTER_INTERFACES(IpcRndisServer, 2, Ipc_usbh_rndis_eth_tx, Ipc_usbh_rndis_eth_control);
 
-int ipc_rndis_server_init(void)
+int ipc_rndis_server_init(void *para)
 {
     if (register_server("RndisServer") < 0) {
         printf("register server name: %s failed.\n", "RndisServer");
@@ -38,8 +42,12 @@ int ipc_lwip_client_init(void)
     struct Session *session;
 
     session = usb_malloc(sizeof(struct Session));
+    if (NULL == session) {
+        printf("No memory to alloc for LWIPServer session\r\n");
+        return -ENOMEM;
+    }
     if(connect_session(session, "LWIPServer", 4096) < 0) {
-        printf("connect session failed\n");
+        printf("connect LWIPServer session failed\n");
         return -1;
     }
     g_session_lwip = session;
@@ -53,10 +61,47 @@ int lwip_rndis_data_recv(void *dataptr, size_t len)
     return ipc_lwip_rndis_data_recv(session, dataptr, len);
 }
 
-/* usb main*/
-int main(){
+void ipc_rndis_init(void){
+    int tid;
+
     ipc_lwip_client_init();
-    ipc_rndis_server_init();
+    tid = thread(ipc_rndis_server_init, "ipc_rndis_server", NULL);
+    if(tid < 0){
+        printf("create thread ipc_rndis_server failed.\r\n");
+    }
+}
+
+static void usb_init(int id)
+{
+    if (0 == usbh_initialize(id, &usb[id])){
+        printf("Init cherryusb host successfully.\r\n");
+    }
+    else{
+        printf("Init cherryusb host failed.\r\n");
+    }
+}
+
+/* usb main*/
+int main(int argc, char* argv[])
+{
+    int id = USB3_0_ID;
+
+    if (argc >= 2) {
+        id = atoi(argv[1]);
+        if (id >= USB3_NUM) {
+            printf("Invalid usb3 id(%d).\r\n", id);
+            return -EINVAL;
+        }
+    }
+    printf("usb3 id % init.\n", id);
+    usb_init(id);
+
+    ipc_rndis_init();
+
+    while (1){
+        usb_osal_msleep(1000);
+    }
+
     return 0;
 }
 

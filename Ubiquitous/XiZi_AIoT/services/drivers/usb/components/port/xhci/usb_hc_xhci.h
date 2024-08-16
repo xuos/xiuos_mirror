@@ -54,6 +54,7 @@ extern "C" {
  * USB3_ADDR_OFFSET_UPPER_BOUND can be found in <Rockchip RK3568 Technical Reference Manual, Revision 1.0> Part 2,  
  * Table 16-1 USB3 Address Mapping. 
  */
+#define USB3_NUM                        2
 #define USB3_0_ID                       0
 #define USB3_1_ID                       1
 #define USB3_0_BASE_ADDR                0xFCC00000
