@@ -731,8 +731,28 @@ void usbh_roothub_thread_wakeup(uint32_t usb_id, uint8_t port)
     usbh_hub_thread_wakeup(roothub);
 }
 
+#if CONFIG_USBHOST_MAX_EXTHUBS > 0
+const struct usbh_class_driver hub_class_driver = {
+    .driver_name = "hub",
+    .connect = usbh_hub_connect,
+    .disconnect = usbh_hub_disconnect
+};
+
+CLASS_INFO_DEFINE struct usbh_class_info hub_class_info = {
+    .match_flags = USB_CLASS_MATCH_INTF_CLASS,
+    .class = USB_DEVICE_CLASS_HUB,
+    .subclass = 0,
+    .protocol = 0,
+    .vid = 0x00,
+    .pid = 0x00,
+    .class_driver = &hub_class_driver
+};
+#endif
+
 int usbh_hub_initialize(struct usbh_bus *usb)
 {
+    usbh_class_info_set(USBH_CLASS_INFO_HUB, &hub_class_info);
+
     usbh_roothub_register(usb);
 
     usb->hub_mq = usb_osal_mq_create(7);
@@ -749,20 +769,3 @@ int usbh_hub_initialize(struct usbh_bus *usb)
 
     return 0;
 }
-#if CONFIG_USBHOST_MAX_EXTHUBS > 0
-const struct usbh_class_driver hub_class_driver = {
-    .driver_name = "hub",
-    .connect = usbh_hub_connect,
-    .disconnect = usbh_hub_disconnect
-};
-
-CLASS_INFO_DEFINE const struct usbh_class_info hub_class_info = {
-    .match_flags = USB_CLASS_MATCH_INTF_CLASS,
-    .class = USB_DEVICE_CLASS_HUB,
-    .subclass = 0,
-    .protocol = 0,
-    .vid = 0x00,
-    .pid = 0x00,
-    .class_driver = &hub_class_driver
-};
-#endif

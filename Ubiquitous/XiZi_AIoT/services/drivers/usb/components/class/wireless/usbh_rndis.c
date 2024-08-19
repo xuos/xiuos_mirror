@@ -467,7 +467,7 @@ static const struct usbh_class_driver rndis_class_driver = {
     .disconnect = usbh_rndis_disconnect
 };
 
-CLASS_INFO_DEFINE const struct usbh_class_info rndis_class_info = {
+CLASS_INFO_DEFINE struct usbh_class_info rndis_class_info = {
     .match_flags = USB_CLASS_MATCH_INTF_CLASS | USB_CLASS_MATCH_INTF_SUBCLASS | USB_CLASS_MATCH_INTF_PROTOCOL,
     .class = USB_DEVICE_CLASS_WIRELESS,
     .subclass = 0x01,
@@ -476,3 +476,9 @@ CLASS_INFO_DEFINE const struct usbh_class_info rndis_class_info = {
     .pid = 0x00,
     .class_driver = &rndis_class_driver
 };
+
+int usbh_rndis_initialize(struct usbh_bus *usb)
+{
+    usbh_class_info_set(USBH_CLASS_INFO_RNDIS, &rndis_class_info);
+    return 0;
+}

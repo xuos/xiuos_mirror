@@ -57,6 +57,13 @@ extern "C" {
 #define USB_HC_XHCI    5
 #define USB_HC_DWC3    6
 
+/** Supported usb class types */
+enum usbh_class_info_type {
+    USBH_CLASS_INFO_HUB = 0,
+    USBH_CLASS_INFO_RNDIS = 1,
+    USBH_CLASS_INFO_MAX = 2
+};
+
 #define USB_CLASS_MATCH_VENDOR        0x0001
 #define USB_CLASS_MATCH_PRODUCT       0x0002
 #define USB_CLASS_MATCH_INTF_CLASS    0x0004
@@ -371,6 +378,8 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb);
 struct usbh_hubport *usbh_find_hubport(uint32_t id, uint8_t dev_addr);
 void *usbh_find_class_instance(const char *devname);
 int lsusb(int argc, char **argv);
+
+int usbh_class_info_set(enum usbh_class_info_type class_type, struct usbh_class_info *class_info);
 
 #ifdef __cplusplus
 }

@@ -34,7 +34,9 @@ Modification: usb core uses naive_mmap to assign virtual and physical addresses 
 #include "usbh_hub.h"
 #include "usb_hc_xhci.h"
 #include "usyscall.h"
+#include "usbh_rndis.h"
 
+CLASS_INFO_DEFINE struct usbh_class_info usbh_class_info_table[USBH_CLASS_INFO_MAX] = {0};
 struct usbh_class_info *usbh_class_info_table_begin = NULL;
 struct usbh_class_info *usbh_class_info_table_end = NULL;
 
@@ -826,10 +828,8 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
     usbh_class_info_table_begin = (struct usbh_class_info *)&usbh_class_info$$Base;
     usbh_class_info_table_end = (struct usbh_class_info *)&usbh_class_info$$Limit;
 #elif defined(__GNUC__)
-    extern uint32_t __usbh_class_info_start__;
-    extern uint32_t __usbh_class_info_end__;
-    usbh_class_info_table_begin = (struct usbh_class_info *)&__usbh_class_info_start__;
-    usbh_class_info_table_end = (struct usbh_class_info *)&__usbh_class_info_end__;
+    usbh_class_info_table_begin = (struct usbh_class_info *)&usbh_class_info_table[0];
+    usbh_class_info_table_end = (struct usbh_class_info *)&usbh_class_info_table[USBH_CLASS_INFO_MAX];
 #elif defined(__ICCARM__) || defined(__ICCRX__)
     usbh_class_info_table_begin = (struct usbh_class_info *)__section_begin("usbh_class_info");
     usbh_class_info_table_end = (struct usbh_class_info *)__section_end("usbh_class_info");
@@ -856,6 +856,7 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
 
     usb_slist_add_tail(&usb_buses, &(usb->list));
     usbh_hub_initialize(usb);
+    usbh_rndis_initialize(usb);
     return 0;
 }
 
@@ -991,6 +992,17 @@ int lsusb(int argc, char **argv)
         }
     }
 
+    return 0;
+}
+
+/* Set usb class info */
+int usbh_class_info_set(enum usbh_class_info_type class_type, struct usbh_class_info *class_info)
+{
+    if(!(class_type >=0 && class_type < USBH_CLASS_INFO_MAX)) {
+        USB_LOG_ERR("invalid usb class info type %d \r\n", class_type);
+        return -EINVAL;
+    }
+    memcpy(&usbh_class_info_table[class_type], class_info, sizeof(struct usbh_class_info));
     return 0;
 }
 

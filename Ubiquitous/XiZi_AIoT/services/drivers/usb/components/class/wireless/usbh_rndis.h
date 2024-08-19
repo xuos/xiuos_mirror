@@ -46,6 +46,7 @@ struct usbh_rndis {
 #ifdef __cplusplus
 extern "C" {
 #endif
+int usbh_rndis_initialize(struct usbh_bus *usb);
 
 int usbh_rndis_bulk_out_transfer(struct usbh_rndis *rndis_class, uint8_t *buffer, uint32_t buflen, uint32_t timeout);
 int usbh_rndis_bulk_in_transfer(struct usbh_rndis *rndis_class, uint8_t *buffer, uint32_t buflen, uint32_t timeout);
