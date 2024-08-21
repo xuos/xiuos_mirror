@@ -99,7 +99,7 @@ int main(int argc, char* argv[])
             return -EINVAL;
         }
     }
-    printf("main usb3 id(%d) init.\r\n", id);
+    printf("main usb3 id=%d init.\r\n", id);
     usb_init(id);
 
     ipc_rndis_init();
