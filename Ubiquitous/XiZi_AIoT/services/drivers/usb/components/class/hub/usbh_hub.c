@@ -336,6 +336,7 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
 
     /* g_hub_buf allocate virtual address and physical address*/
     vaddr = USB_MEM_VIRADDR_ALLOC;
+    paddr = 0;
     hub->g_hub_buf = (uint8_t *)vaddr;
     rc = naive_mmap(&vaddr, &paddr, 32, true);
     if(rc != 0){
@@ -343,6 +344,7 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
         return -ENOMEM;
     }
     hub->g_hub_buf_phy = (uint8_t *)paddr;
+    USB_LOG_DBG("usbh_hub_connect hub->g_hub_buf=%lx hub->g_hub_buf_phy=%08lx\n", hub->g_hub_buf, hub->g_hub_buf_phy);
 
     hport->config.intf[intf].priv = hub;
 

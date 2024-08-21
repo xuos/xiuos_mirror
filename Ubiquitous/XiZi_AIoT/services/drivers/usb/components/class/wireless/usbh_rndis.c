@@ -292,6 +292,7 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
 
     /* allocate virtual address and physical address*/
     vaddr = USB_MEM_VIRADDR_ALLOC;
+    paddr = 0;
     g_rndis_buf = (uint8_t *)vaddr;
     ret = naive_mmap(&vaddr, &paddr, 4096, true);
     if(ret != 0){
@@ -299,8 +300,10 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
         return -ENOMEM;
     }
     g_rndis_buf_phy = (uint8_t *)paddr;
+    USB_LOG_DBG("usbh_rndis_connect g_rndis_buf=%lx g_rndis_buf_phy=%08lx\n", g_rndis_buf, g_rndis_buf_phy);
 
     vaddr = USB_MEM_VIRADDR_ALLOC;
+    paddr = 0;
     g_rndis_keepalive_buf = (uint8_t *)vaddr;
     ret = naive_mmap(&vaddr, &paddr, 4096, true);
     if(ret != 0){
@@ -308,6 +311,7 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
         return -ENOMEM;
     }
     g_rndis_keepalive_buf_phy = (uint8_t *)paddr;
+    USB_LOG_DBG("usbh_rndis_connect g_rndis_keepalive_buf=%lx g_rndis_keepalive_buf_phy=%08lx\n", g_rndis_keepalive_buf, g_rndis_keepalive_buf_phy);
 
     hport->config.intf[intf].priv = rndis_class;
     hport->config.intf[intf + 1].priv = NULL;

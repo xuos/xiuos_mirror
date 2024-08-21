@@ -149,6 +149,7 @@ void usbh_rndis_run(struct usbh_rndis *rndis_class)
     s_rndis_class_ptr = rndis_class;
 
     vaddr = USB_MEM_VIRADDR_ALLOC;
+    paddr = 0;
     tx_buffer = (uint8_t *)vaddr;
     ret = naive_mmap(&vaddr, &paddr, RNDIS_ETH_BUFFER_LEN, true);
     if(ret != 0){
@@ -156,8 +157,10 @@ void usbh_rndis_run(struct usbh_rndis *rndis_class)
         return;
     }
     tx_buffer_phy = (uint8_t *)paddr;
+    USB_LOG_DBG("usbh_rndis_run tx_buffer=%lx tx_buffer_phy=%08lx\n", tx_buffer, tx_buffer_phy);
 
     vaddr = USB_MEM_VIRADDR_ALLOC;
+    paddr = 0;
     rx_buffer = (uint8_t *)vaddr;
     ret = naive_mmap(&vaddr, &paddr, RNDIS_RXETH_BUFFER_LEN, true);
     if(ret != 0){
@@ -165,6 +168,7 @@ void usbh_rndis_run(struct usbh_rndis *rndis_class)
         return;
     }
     rx_buffer_phy = (uint8_t *)paddr;
+    USB_LOG_DBG("usbh_rndis_run rx_buffer=%lx rx_buffer_phy=%08lx\n", rx_buffer, rx_buffer_phy);
 
     mutex_sem_handle = usb_osal_sem_create(0);
     if (NULL == mutex_sem_handle) {

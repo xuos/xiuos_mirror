@@ -851,6 +851,7 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
 
     /* ep0_request_buffer allocate virtual address and physical address*/
     vaddr = USB_MEM_VIRADDR_ALLOC;
+    paddr = 0;
     usb->ep0_request_buffer = (uint8_t *)vaddr;
     rc = naive_mmap(&vaddr, &paddr, CONFIG_USBHOST_REQUEST_BUFFER_LEN, true);
     if(rc != 0){
@@ -858,6 +859,7 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
         return -ENOMEM;
     }
     usb->ep0_request_buffer_phy = (uint8_t *)paddr;
+    USB_LOG_DBG("usbh_initialize ep0_request_buffer=%lx ep0_request_buffer_phy=%08lx\n", usb->ep0_request_buffer, usb->ep0_request_buffer_phy);
 
     usb_slist_add_tail(&usb_buses, &(usb->list));
     usbh_hub_initialize(usb);
