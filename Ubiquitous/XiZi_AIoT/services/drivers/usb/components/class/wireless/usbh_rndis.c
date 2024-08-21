@@ -291,20 +291,22 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
     rndis_class->data_intf = intf + 1;
 
     /* allocate virtual address and physical address*/
-    ret = naive_mmap(&vaddr, &paddr, 4096, false);
+    vaddr = USB_MEM_VIRADDR_ALLOC;
+    g_rndis_buf = (uint8_t *)vaddr;
+    ret = naive_mmap(&vaddr, &paddr, 4096, true);
     if(ret != 0){
         USB_LOG_ERR("g_rndis_buf allocate error, ret: %d\n", ret);
         return -ENOMEM;
     }
-    g_rndis_buf = (uint8_t *)vaddr;
     g_rndis_buf_phy = (uint8_t *)paddr;
 
-    ret = naive_mmap(&vaddr, &paddr, 4096, false);
+    vaddr = USB_MEM_VIRADDR_ALLOC;
+    g_rndis_keepalive_buf = (uint8_t *)vaddr;
+    ret = naive_mmap(&vaddr, &paddr, 4096, true);
     if(ret != 0){
         USB_LOG_ERR("g_rndis_keepalive_buf allocate error, ret: %d\n", ret);
         return -ENOMEM;
     }
-    g_rndis_keepalive_buf = (uint8_t *)vaddr;
     g_rndis_keepalive_buf_phy = (uint8_t *)paddr;
 
     hport->config.intf[intf].priv = rndis_class;

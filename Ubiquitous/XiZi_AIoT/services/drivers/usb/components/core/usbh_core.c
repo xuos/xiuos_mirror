@@ -850,12 +850,13 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
     }
 
     /* ep0_request_buffer allocate virtual address and physical address*/
-    rc = naive_mmap(&vaddr, &paddr, CONFIG_USBHOST_REQUEST_BUFFER_LEN, false);
+    vaddr = USB_MEM_VIRADDR_ALLOC;
+    usb->ep0_request_buffer = (uint8_t *)vaddr;
+    rc = naive_mmap(&vaddr, &paddr, CONFIG_USBHOST_REQUEST_BUFFER_LEN, true);
     if(rc != 0){
         USB_LOG_ERR("ep0_request_buffer allocate error, ret: %d\n", rc);
         return -ENOMEM;
     }
-    usb->ep0_request_buffer = (uint8_t *)vaddr;
     usb->ep0_request_buffer_phy = (uint8_t *)paddr;
 
     usb_slist_add_tail(&usb_buses, &(usb->list));

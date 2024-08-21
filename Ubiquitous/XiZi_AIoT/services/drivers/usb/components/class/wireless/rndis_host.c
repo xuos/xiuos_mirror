@@ -148,20 +148,22 @@ void usbh_rndis_run(struct usbh_rndis *rndis_class)
 
     s_rndis_class_ptr = rndis_class;
 
-    ret = naive_mmap(&vaddr, &paddr, RNDIS_ETH_BUFFER_LEN, false);
+    vaddr = USB_MEM_VIRADDR_ALLOC;
+    tx_buffer = (uint8_t *)vaddr;
+    ret = naive_mmap(&vaddr, &paddr, RNDIS_ETH_BUFFER_LEN, true);
     if(ret != 0){
         USB_LOG_ERR("tx_buf_ptr allocate error, ret: %d\n", ret);
         return;
     }
-    tx_buffer = (uint8_t *)vaddr;
     tx_buffer_phy = (uint8_t *)paddr;
 
-    ret = naive_mmap(&vaddr, &paddr, RNDIS_RXETH_BUFFER_LEN, false);
+    vaddr = USB_MEM_VIRADDR_ALLOC;
+    rx_buffer = (uint8_t *)vaddr;
+    ret = naive_mmap(&vaddr, &paddr, RNDIS_RXETH_BUFFER_LEN, true);
     if(ret != 0){
         USB_LOG_ERR("rx_buf_ptr allocate error, ret: %d\n", ret);
         return;
     }
-    rx_buffer = (uint8_t *)vaddr;
     rx_buffer_phy = (uint8_t *)paddr;
 
     mutex_sem_handle = usb_osal_sem_create(0);

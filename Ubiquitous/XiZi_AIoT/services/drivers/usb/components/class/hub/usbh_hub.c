@@ -335,12 +335,13 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
     hub->index = index;
 
     /* g_hub_buf allocate virtual address and physical address*/
-    rc = naive_mmap(&vaddr, &paddr, 32, false);
+    vaddr = USB_MEM_VIRADDR_ALLOC;
+    hub->g_hub_buf = (uint8_t *)vaddr;
+    rc = naive_mmap(&vaddr, &paddr, 32, true);
     if(rc != 0){
         USB_LOG_ERR("g_hub_buf allocate error, ret: %d\n", rc);
         return -ENOMEM;
     }
-    hub->g_hub_buf = (uint8_t *)vaddr;
     hub->g_hub_buf_phy = (uint8_t *)paddr;
 
     hport->config.intf[intf].priv = hub;

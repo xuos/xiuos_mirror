@@ -10,7 +10,14 @@ History:
 1. Date: 2024-06-12
 Author: AIIT XUOS Lab
 Modification: re-develop usb_hc_malloc, usb_hc_malloc_align and usb_hc_free functions
+2. Date: 2024-08-21
+Author: AIIT XUOS Lab
+Modification: The usb memory virtual address base address uses 0x1000000000, refer to XiZi virtual memory distribution.
 *************************************************/
+
+/* The usb memory virtual address base address uses 0x1000000000, refer to XiZi virtual memory distribution.*/
+uintptr_t usb_mem_base_viraddr = 0x1000000000;
+
 struct usb_mem_pool usb_mem_data_pool;
 
 
@@ -63,12 +70,14 @@ int usb_mem_data_pool_init(){
     
     count = 0;
     while(count < MEM_POOL_SIZE){
+        vir_addr = USB_MEM_VIRADDR_ALLOC;
+        usb_mem_data_pool.pages[count].vir_addr = vir_addr;
+
         rc = naive_mmap(&vir_addr, &phy_addr, 4096, true);
 
         if(rc != 0)
             goto mmap_error;
 
-        usb_mem_data_pool.pages[count].vir_addr = vir_addr;
         usb_mem_data_pool.pages[count].phy_addr = phy_addr;
 
         count++;

@@ -31,6 +31,10 @@ Modification: Use usb_malloc, usb_free and usb_align functions
 
 #define USB_MEM_ALIGNX __attribute__((aligned(CONFIG_USB_ALIGN_SIZE)))
 
+/*The usb virtual address offset 0x1000 corresponds to the function naive_mmap. */
+extern uintptr_t usb_mem_base_viraddr;
+#define USB_MEM_VIRADDR_ALLOC    (usb_mem_base_viraddr += 0x1000)
+
 #define MEM_POOL_SIZE 128
 
 void *usb_hc_malloc(size_t size);
