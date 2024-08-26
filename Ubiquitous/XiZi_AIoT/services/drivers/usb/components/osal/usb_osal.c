@@ -335,7 +335,7 @@ void usb_osal_leave_critical_section(size_t flag){
 
 void usb_osal_msleep(uint32_t delay){
     if(delay > 0){
-        
+        sleep(delay);
     }
 }
 
