@@ -99,9 +99,9 @@ static void usb_check_phymode(int id)
     }
 
     pipe_phymode = readl ( base_vir + PIPE_PHY_GRF_PIPE_CON0 );
-    USB_LOG_DBG("usbh_initialize PIPE_PHY_GRF_PIPE_CON0=%08X\n", pipe_phymode);
+    USB_LOG_DBG("usb_check_phy PIPE_PHY_GRF_PIPE_CON0=%08X\n", pipe_phymode);
     if ( (pipe_phymode & 0x000C) != 0x0004) {
-        USB_LOG_ERR("usbh_initialize PIPE_PHY_GRF_PIPE_CON0=%08X is not USB3 mode\n", pipe_phymode);
+        USB_LOG_ERR("usb_check_phy PIPE_PHY_GRF_PIPE_CON0=%08X is not USB3 mode\n", pipe_phymode);
     }
 }
 
