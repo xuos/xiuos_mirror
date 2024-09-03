@@ -43,6 +43,7 @@ extern int usbh_enumerate(struct usbh_hubport *hport);
 static void usbh_hub_thread_wakeup(struct usbh_hub *hub);
 
 static const char *speed_table[] = { "error-speed", "low-speed", "full-speed", "high-speed", "wireless-speed", "super-speed", "superplus-speed" };
+struct usbh_bus *g_usb_debug;
 
 struct usbh_hubport *usbh_get_roothub_port (struct usbh_bus *bus, unsigned int address)
 {
@@ -690,6 +691,8 @@ static void usbh_hub_thread(void *argument)
     struct usbh_bus *usb = (struct usbh_bus *)argument;
 
     USB_LOG_DBG("usbh_hub_thread usb pointer=%08x\r\n", usb);
+    usb = g_usb_debug;
+    USB_LOG_DBG("usbh_hub_thread usb pointer=%08x\r\n", usb);
     usb_hc_init(usb->id);
     while (1) {
         USB_LOG_DBG("wait event of mq@%p \r\n", usb->hub_mq);
@@ -763,7 +766,7 @@ int usbh_hub_initialize(struct usbh_bus *usb)
     if (usb->hub_mq == NULL) {
         return -1;
     }
-
+    g_usb_debug = usb;
     USB_LOG_DBG("usbh_hub_initialize usb pointer=%08x\r\n", usb);
     char thread_name[12];
     snprintf(thread_name, 12, "usb%d_hub", usb->id);
@@ -771,6 +774,9 @@ int usbh_hub_initialize(struct usbh_bus *usb)
     if (usb->hub_thread == NULL) {
         return -1;
     }
+#if 1
+    usb_osal_msleep(10);    //Avoid log character confusion after usb_osal_thread_create
+#endif
 
     return 0;
 }
