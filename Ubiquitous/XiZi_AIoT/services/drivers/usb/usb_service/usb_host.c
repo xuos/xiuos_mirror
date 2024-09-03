@@ -134,9 +134,9 @@ int main(int argc, char* argv[])
 
     usb_check_phymode(id);
     usb_init(id);
-
+#if 0    //debug
     ipc_rndis_init();
-
+#endif
     while (1){
         usb_osal_msleep(1000);
     }
