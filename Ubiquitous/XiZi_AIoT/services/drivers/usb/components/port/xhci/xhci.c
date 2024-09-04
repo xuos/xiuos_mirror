@@ -666,8 +666,6 @@ int xhci_probe ( struct xhci_host *xhci, unsigned long baseaddr ) {
 		port->protocol = xhci_port_protocol ( xhci, i );
 	}
 
-	xhci_dump(xhci);
-
     return error;
 
 err_reset:
@@ -1270,6 +1268,8 @@ int xhci_open ( struct xhci_host *xhci ) {
 
 	/* Start controller */
 	xhci_run ( xhci );
+
+	xhci_dump(xhci);
 
 	return 0;
 
@@ -3072,6 +3072,19 @@ void xhci_dump(struct xhci_host *xhci){
 
 /* Dump Port status */
 void xhci_dump_port_status(uint32_t port, uint32_t portsc) {
+    USB_LOG_DBG("XHCI port %d portsc %08x\n", port, portsc );
+}
+//Debugging function
+void xhci_dump_port_status_debug(int id) {
+    uint32_t portsc;
+    struct usbh_bus *bus = usbh_get_bus_of_index(id);
+    struct xhci_host *xhci = (struct xhci_host *)bus->priv;
+
+    USB_LOG_DBG("xhci_status_debug xhci->op_addr + port1 = %08lx\n", xhci->op_addr + XHCI_OP_PORTSC ( 1 ));
+    portsc = readl ( xhci->op_addr + XHCI_OP_PORTSC ( 1 ) );
+    USB_LOG_DBG("xhci_status_debug port=1 portsc=%08x\n", portsc);
+    portsc = readl ( xhci->op_addr + XHCI_OP_PORTSC ( 2 ) );
+    USB_LOG_DBG("xhci_status_debug port=2 portsc=%08x\n", portsc);
 }
 
 /* Dump input context */

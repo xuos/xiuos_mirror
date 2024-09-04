@@ -23,6 +23,7 @@ Modification: rndis uses naive_mmap to assign virtual and physical addresses and
 #include "usb_def.h"
 #include "usyscall.h"
 
+extern void xhci_dump_port_status_debug(int id); //Debugging function
 
 #define DEV_FORMAT "/usb%d/hub%d"
 
@@ -696,8 +697,9 @@ static void usbh_hub_thread(void *argument)
     usb_hc_init(usb->id);
     while (1) {
         USB_LOG_DBG("wait event of mq@%p \r\n", usb->hub_mq);
-        ret = usb_osal_mq_recv(usb->hub_mq, (void *)&hub, 0x7fffffff);
+        ret = usb_osal_mq_recv(usb->hub_mq, (void *)&hub, 10000);
         if (ret <= 0) {
+            xhci_dump_port_status_debug(usb->id);
             continue;
         }
         USB_LOG_DBG("handle event of hub@%p \r\n", hub);
