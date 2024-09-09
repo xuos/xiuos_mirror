@@ -102,7 +102,24 @@ struct usb_gadget {
 };
 
 
+struct usb_request {
+    void			*buf;
+    unsigned		length;
+    uintptr_t		dma;
 
+    unsigned		stream_id:16;
+    unsigned		no_interrupt:1;
+    unsigned		zero:1;
+    unsigned		short_not_ok:1;
+
+    void			(*complete)(struct usb_ep *ep,
+					struct usb_request *req);
+    void			*context;
+    usb_slist_t 	list;
+
+    int			status;
+    unsigned		actual;
+};
 
 
 
