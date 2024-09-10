@@ -11,7 +11,7 @@
 # libipc = $(KERNEL_ROOT)/services/app/libipc.o
 # libsem = $(KERNEL_ROOT)/services/app/libsemaphore.o
 
-SRC_DIR := class core mem osal port dev
+SRC_DIR := class core mem osal port dev usb_phy
 
 
 include $(KERNEL_ROOT)/compiler.mk
