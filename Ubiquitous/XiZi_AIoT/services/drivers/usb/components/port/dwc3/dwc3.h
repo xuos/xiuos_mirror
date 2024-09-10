@@ -861,6 +861,13 @@ struct dwc3_gadget_ep_cmd_params {
 #define DWC3_HAS_XHCI			BIT(1)
 #define DWC3_HAS_OTG			BIT(3)
 
+void dwc3_of_parse(struct dwc3 *dwc);
+
+
+int dwc3_host_init(struct dwc3 *dwc);
+
+enum usb_phy_interface usb_get_phy_mode(uint32_t id);
+
 
 
 #endif
