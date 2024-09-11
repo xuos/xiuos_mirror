@@ -639,8 +639,8 @@ struct dwc3 {
  * The regs stores the value of the DWC3 start physical address 
  * Conversely, the regs_vir stores the mapped value of the regs, which can be used in the xHCI driver.
  */
-    uintptr_t           regs;
-    uintptr_t           regs_vir;
+    void                *regs;
+    void                *regs_vir;
     uint32_t			regs_size;
     enum usb_dr_mode	dr_mode;
     enum usb_phy_interface	hsphy_mode;
