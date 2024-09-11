@@ -2,8 +2,52 @@
 #include "usb_config.h"
 
 
-void dwc3_of_parse(struct dwc3 *dwc){
 
+void dwc3_of_parse(struct dwc3 *dwc)
+{
+	uint8_t lpm_nyet_threshold;
+	uint8_t tx_de_emphasis;
+	uint8_t hird_threshold;
+
+	/* default to highest possible threshold */
+	lpm_nyet_threshold = 0xff;
+
+	/* default to -3.5dB de-emphasis */
+	tx_de_emphasis = 1;
+
+	/*
+	 * default to assert utmi_sleep_n and use maximum allowed HIRD
+	 * threshold value of 0b1100
+	 */
+	hird_threshold = 12;
+
+	dwc->hsphy_mode = usb_get_phy_mode(dwc->id);
+
+	/* xiuos: The parameters are updated according to the dts of RK3568 */
+	dwc->has_lpm_erratum = 0;
+	lpm_nyet_threshold = lpm_nyet_threshold;
+	dwc->is_utmi_l1_suspend = 0;
+	hird_threshold = hird_threshold;
+	dwc->disable_scramble_quirk = 0;
+	dwc->u2exit_lfps_quirk = 0;
+	dwc->u2ss_inp3_quirk = 0;
+	dwc->req_p1p2p3_quirk = 0;
+	dwc->del_p1p2p3_quirk = 0;
+	dwc->del_phy_power_chg_quirk = 0;
+	dwc->lfps_filter_quirk = 0;
+	dwc->rx_detect_poll_quirk = 0;
+	dwc->dis_u3_susphy_quirk = 0;
+	dwc->dis_u2_susphy_quirk = 0;
+	dwc->dis_enblslpm_quirk = 1;
+	dwc->dis_u2_freeclk_exists_quirk = 1;
+	dwc->tx_de_emphasis_quirk = 0;
+	tx_de_emphasis = tx_de_emphasis;
+
+	dwc->lpm_nyet_threshold = lpm_nyet_threshold;
+	dwc->tx_de_emphasis = tx_de_emphasis;
+
+	dwc->hird_threshold = hird_threshold
+		| (dwc->is_utmi_l1_suspend << 4);
 }
 
 

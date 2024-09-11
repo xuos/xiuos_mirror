@@ -627,9 +627,12 @@ struct dwc3 {
     uintptr_t		scratch_addr;
     struct dwc3_request	ep0_usb_req;
 
-	/* device lock */
+    /* The id is USB3_0 or USB3_1 */
+    uint32_t id;
+
+    /* device lock */
     usb_osal_mutex_t    lock;
-    
+
     struct dwc3_event_buffer **ev_buffs;
     struct dwc3_ep		*eps[DWC3_ENDPOINTS_NUM];
 

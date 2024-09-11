@@ -12,10 +12,14 @@ session = $(KERNEL_ROOT)/services/app/session.o
 libipc = $(KERNEL_ROOT)/services/app/libipc.o
 libsem = $(KERNEL_ROOT)/services/app/libsemaphore.o
 
-usb_components = $(KERNEL_ROOT)/services/drivers/usb/components/rndis_host.o \
+usb_components = \
+	$(KERNEL_ROOT)/services/drivers/usb/components/dwc3.o \
+	$(KERNEL_ROOT)/services/drivers/usb/components/rk3568_usb.o \
+	$(KERNEL_ROOT)/services/drivers/usb/components/rndis_host.o \
 	$(KERNEL_ROOT)/services/drivers/usb/components/usb_hc_xhci.o \
 	$(KERNEL_ROOT)/services/drivers/usb/components/usb_mem.o \
 	$(KERNEL_ROOT)/services/drivers/usb/components/usb_osal.o \
+	$(KERNEL_ROOT)/services/drivers/usb/components/usb_phy.o \
 	$(KERNEL_ROOT)/services/drivers/usb/components/usbh_core.o \
 	$(KERNEL_ROOT)/services/drivers/usb/components/usbh_hub.o \
 	$(KERNEL_ROOT)/services/drivers/usb/components/usbh_rndis.o \

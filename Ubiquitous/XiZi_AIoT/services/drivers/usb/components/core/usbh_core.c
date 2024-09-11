@@ -33,6 +33,7 @@ Modification: usb core uses naive_mmap to assign virtual and physical addresses 
 #include "usbh_core.h"
 #include "usbh_hub.h"
 #include "usb_hc_xhci.h"
+#include "rk3568_usb.h"
 #include "usyscall.h"
 #include "usbh_rndis.h"
 
@@ -1020,10 +1021,14 @@ int usb_hc_init(uint32_t id)
     struct usbh_bus* usb = usbh_get_bus_of_index(id);
 
     if (USB_HC_XHCI == usb->usb_hc_type) {
-        ret = xhci_usb_hc_init(usb->id);
+        ret = dwc3_generic_host_probe(id);
+        if (ret) {
+            return ret;
+        }
+        ret = xhci_usb_hc_init(id);
     }
     else {
-        USB_LOG_WRN("invalid usb controller type %d \r\n", usb->usb_hc_type);
+        USB_LOG_WRN("usb_hc_init invalid usb controller type %d \r\n", usb->usb_hc_type);
         return -EINVAL;
     }
 
