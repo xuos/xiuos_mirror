@@ -108,6 +108,11 @@ int dwc3_alloc_scratch_buffers(struct dwc3 *dwc){
         return 0;
 
     len = dwc->nr_scratch * DWC3_SCRATCHBUF_SIZE;
+
+	vir_addr = USB_MEM_VIRADDR_ALLOC;
+    phy_addr = 0;
+	dwc->scratchbuf = (void *)vir_addr;
+
     ret = naive_mmap(&vir_addr, &phy_addr, len, true);
     
     if(ret != 0){
@@ -115,7 +120,7 @@ int dwc3_alloc_scratch_buffers(struct dwc3 *dwc){
         ret = -ENOMEM;
     }
 
-    dwc->scratchbuf = (void *)vir_addr;
+    
     dwc->scratch_addr = phy_addr;
 
     return ret;

@@ -896,6 +896,8 @@ int dwc3_setup_scratch_buffers(struct dwc3 *dwc);
 
 int dwc3_alloc_event_buffers(struct dwc3 *dwc, uint32_t length);
 
+struct dwc3_event_buffer *dwc3_alloc_one_event_buffer(struct dwc3 *dwc, unsigned length);
+
 void dwc3_free_event_buffers(struct dwc3 *dwc);
 
 int dwc3_event_buffers_setup(struct dwc3 *dwc);
