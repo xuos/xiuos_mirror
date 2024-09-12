@@ -890,9 +890,17 @@ int dwc3_core_init(struct dwc3 *dwc);
 
 void dwc3_core_exit(struct dwc3 *dwc);
 
+int dwc3_core_soft_reset(struct dwc3 *dwc);
+
+void dwc3_core_num_eps(struct dwc3 *dwc);
+
+void dwc3_phy_setup(struct dwc3 *dwc);
+
 int dwc3_alloc_scratch_buffers(struct dwc3 *dwc);
 
 int dwc3_setup_scratch_buffers(struct dwc3 *dwc);
+
+void dwc3_free_scratch_buffers(struct dwc3 *dwc);
 
 int dwc3_alloc_event_buffers(struct dwc3 *dwc, uint32_t length);
 
