@@ -4,6 +4,7 @@
 
 #include "usbh_core.h"
 #include "usbh_hub.h"
+#include "usb_util.h"
 #include "xhci_reg.h"
 #include "xhci.h"
 #include "gadget.h"
@@ -887,6 +888,14 @@ void dwc3_cache_hwparams(struct dwc3 *dwc);
 
 int dwc3_core_init(struct dwc3 *dwc);
 
+int dwc3_alloc_scratch_buffers(struct dwc3 *dwc);
+
+int dwc3_setup_scratch_buffers(struct dwc3 *dwc);
+
+int dwc3_alloc_event_buffers(struct dwc3 *dwc, uint32_t length);
+
+int dwc3_event_buffers_alloc(struct dwc3 *dwc);
+
 int dwc3_event_buffers_setup(struct dwc3 *dwc);
 
 int dwc3_core_init_mode(struct dwc3 *dwc);
@@ -894,6 +903,9 @@ int dwc3_core_init_mode(struct dwc3 *dwc);
 void dwc3_set_mode(struct dwc3 *dwc, uint32_t mode);
 
 int dwc3_host_init(struct dwc3 *dwc);
+
+int dwc3_send_gadget_generic_command(struct dwc3 *dwc, unsigned cmd, uint32_t param);
+
 
 static inline uint32_t dwc3_readl(void *base, uint32_t offset){
     uintptr_t offs = offset - DWC3_GLOBALS_REGS_START;

@@ -92,6 +92,23 @@ int dwc3_core_init(struct dwc3 *dwc){
 }
 
 
+int dwc3_alloc_scratch_buffers(struct dwc3 *dwc){
+    return 0;
+}
+
+
+
+int dwc3_setup_scratch_buffers(struct dwc3 *dwc){
+    return 0;
+}
+
+
+
+int dwc3_event_buffers_alloc(struct dwc3 *dwc){
+    return 0;
+}
+
+
 
 int dwc3_event_buffers_setup(struct dwc3 *dwc){
     return 0;
@@ -112,5 +129,11 @@ void dwc3_set_mode(struct dwc3 *dwc, uint32_t mode){
 
 
 int dwc3_init(struct dwc3 *dwc){
+    return 0;
+}
+
+
+
+int dwc3_send_gadget_generic_command(struct dwc3 *dwc, unsigned cmd, uint32_t param){
     return 0;
 }
