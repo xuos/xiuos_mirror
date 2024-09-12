@@ -1,6 +1,6 @@
 #include "dwc3.h"
 #include "usb_config.h"
-
+#include "usyscall.h"
 
 
 void dwc3_of_parse(struct dwc3 *dwc)
