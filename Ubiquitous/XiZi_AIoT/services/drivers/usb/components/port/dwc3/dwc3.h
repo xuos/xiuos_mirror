@@ -888,13 +888,20 @@ void dwc3_cache_hwparams(struct dwc3 *dwc);
 
 int dwc3_core_init(struct dwc3 *dwc);
 
+void dwc3_core_exit(struct dwc3 *dwc);
+
 int dwc3_alloc_scratch_buffers(struct dwc3 *dwc);
 
 int dwc3_setup_scratch_buffers(struct dwc3 *dwc);
 
 int dwc3_alloc_event_buffers(struct dwc3 *dwc, uint32_t length);
 
+void dwc3_free_event_buffers(struct dwc3 *dwc);
+
 int dwc3_event_buffers_setup(struct dwc3 *dwc);
+
+void dwc3_event_buffers_cleanup(struct dwc3 *dwc);
+
 
 int dwc3_core_init_mode(struct dwc3 *dwc);
 
