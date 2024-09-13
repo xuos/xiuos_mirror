@@ -60,7 +60,11 @@ extern "C" {
 #define USB3_0_BASE_ADDR                0xFCC00000
 #define USB3_1_BASE_ADDR                0xFD000000
 #define USB3_ADDR_OFFSET_UPPER_BOUND    0x08000
-#define USB3_DWC3_ADDR_GAP              0x0C00
+/*
+ * The size of all DWC3 registers (including OTG regs) is 0xC00. However, the XiZi AIOT requires the I/O memory size to be aligned to 4096. 
+ * So we define USB3_DWC3_ADDR_GAP as 0x01000.
+ */
+#define USB3_DWC3_ADDR_GAP              0x01000 
 
 #define USB3_VIRADDR_BASE               0x0000002000000000ULL
 #define USB3_0_VIRADDR_BASE             USB3_VIRADDR_BASE
