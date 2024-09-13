@@ -430,6 +430,8 @@ struct dwc3_event_buffer *dwc3_alloc_one_event_buffer(struct dwc3 *dwc, unsigned
     }
 
     evt->dma = phy_addr;
+    
+    return evt;
 
 err_evt:
     usb_free(evt);
