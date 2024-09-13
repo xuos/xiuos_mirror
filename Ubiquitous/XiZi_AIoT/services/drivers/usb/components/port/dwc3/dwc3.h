@@ -896,6 +896,8 @@ void dwc3_core_num_eps(struct dwc3 *dwc);
 
 void dwc3_phy_setup(struct dwc3 *dwc);
 
+void dwc3_hsphy_mode_setup(struct dwc3 *dwc);
+
 int dwc3_alloc_scratch_buffers(struct dwc3 *dwc);
 
 int dwc3_setup_scratch_buffers(struct dwc3 *dwc);
