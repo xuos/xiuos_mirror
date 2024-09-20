@@ -104,6 +104,8 @@ extern struct session_backend* create_session_inner(struct Thread* client, struc
 static struct XiziTrapDriver* p_intr_driver = NULL;
 int sys_register_irq(int irq_num, int irq_opcode)
 {
+    int cpu_id;
+
     // init intr resource;
     if (p_intr_driver == NULL) {
         struct TraceTag intr_ac_tag;
@@ -139,6 +141,10 @@ int sys_register_irq(int irq_num, int irq_opcode)
     irq_forward_table[irq_num].p_kernel_session = create_session_inner(kernel_irq_proxy, cur_task, PAGE_SIZE, &irq_forward_table[irq_num].session);
     p_intr_driver->bind_irq_handler(irq_num, user_irq_handler);
     cur_task->bind_irq = true;
+
+    // enable irq
+    cpu_id = p_intr_driver->cur_cpu_id();
+    p_intr_driver->single_irq_enable(irq_num, cpu_id, 0);
 
     return 0;
 }

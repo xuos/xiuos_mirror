@@ -70,7 +70,12 @@ static void _cpu_irq_disable(void)
 
 static void _single_irq_enable(int irq, int cpu, int prio)
 {
-    gic_setup_ppi((uint32_t)cpu, (uint32_t)irq);
+    if (irq < 32) {
+        gic_setup_ppi((uint32_t)cpu, (uint32_t)irq);
+    }
+    else {
+        gic_setup_spi((uint32_t)cpu, (uint32_t)irq);
+    }
 }
 
 static void _single_irq_disable(int irq, int cpu)
