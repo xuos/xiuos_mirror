@@ -776,7 +776,7 @@ static int xhci_scratchpad_alloc ( struct xhci_host *xhci ) {
         rc = -ENOMEM;
         goto err_alloc;		
     }
-    USB_LOG_DBG("xhci_scratchpad_alloc vir_addr=%lx phy_addr=%08lx\n", vir_addr, phy_addr);
+    USB_LOG_DBG("xhci_scratchpad_alloc vir_addr=%lx phy_addr=%08lx\n", scratch->array_addr, phy_addr);
 
     memset(scratch->array_addr, 0, array_len);
     scratch->array_phy = phy_addr;
@@ -907,7 +907,7 @@ static int xhci_command_alloc ( struct xhci_host *xhci ) {
         rc = -ENOMEM;
         goto err_ring_alloc;		
     }
-    USB_LOG_DBG("xhci_command_alloc cmds_addr=%lx cmds_phy=%08lx\n", cmds_addr, cmds_phy);
+    USB_LOG_DBG("xhci_command_alloc cmds_addr=%lx cmds_phy=%08lx\n", xhci->cmds_addr, cmds_phy);
 
     xhci->cmds_phy = cmds_phy;
 
