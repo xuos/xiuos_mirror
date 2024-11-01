@@ -331,9 +331,10 @@ int delete_share_pages(struct session_backend* session_backend)
             doubleListDel(&session_backend->client_side.node);
             session_backend->client->memspace->mem_size -= session_backend->nr_pages * PAGE_SIZE;
             session_backend->client = NULL;
-
-            assert(ksemaphore_free(&xizi_task_manager.semaphore_pool, session_backend->client_sem_to_wait));
         }
+
+        extern bool ksemaphore_free_safe(struct XiziSemaphorePool * sem_pool, sem_id_t sem_id, struct Thread * target);
+        assert(ksemaphore_free_safe(&xizi_task_manager.semaphore_pool, session_backend->client_sem_to_wait, session_backend->client));
     }
 
     /* free seesion backend */

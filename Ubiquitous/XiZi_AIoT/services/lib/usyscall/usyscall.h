@@ -108,6 +108,7 @@ int register_irq(int irq, int opcode);
 uintptr_t mmap(uintptr_t vaddr, uintptr_t paddr, int len, bool is_dev);
 int naive_mmap(uintptr_t* vaddr, uintptr_t* paddr, int len, bool is_dev);
 int mmap_with_attr(uintptr_t vaddr, uintptr_t paddr, int len, uintptr_t attr);
+int naive_mmap_with_attr(uintptr_t* vaddr, uintptr_t* paddr, int len, uintptr_t attr);
 
 int task_heap_base();
 int get_memblock_info(sys_state_info* info);

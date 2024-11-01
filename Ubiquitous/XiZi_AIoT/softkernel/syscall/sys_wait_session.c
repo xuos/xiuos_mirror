@@ -40,12 +40,14 @@ int sys_wait_session(struct Session* userland_session)
     RbtNode* client_session_node = rbt_search(&cur_task->cli_sess_map, userland_session->id);
     if (client_session_node == NULL) {
         ERROR("Error waiting session from %s: Invalid session %d\n", cur_task->name, userland_session->id);
+        sys_exit(cur_task);
         return -1;
     }
 
     struct client_session* client_session = (struct client_session*)client_session_node->data;
     if (CLIENT_SESSION_BACKEND(client_session)->session_id != userland_session->id || //
         client_session->buf_addr != (uintptr_t)userland_session->buf) {
+        sys_exit(cur_task);
         ERROR("Error waiting session from %s: Invalid session %d\n", cur_task->name, userland_session->id);
         return -1;
     }

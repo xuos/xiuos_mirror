@@ -124,7 +124,6 @@ bool ksemaphore_signal(struct XiziSemaphorePool* sem_pool, sem_id_t sem_id)
             struct Thread* thd = CONTAINER_OF(sem->wait_list_guard.next, struct Thread, node);
             assert(thd != NULL && thd->state == BLOCKED);
             xizi_task_manager.task_unblock(thd);
-            // DEBUG("waking %s\n", thd->name);
         }
     }
 
@@ -157,8 +156,34 @@ bool ksemaphore_free(struct XiziSemaphorePool* sem_pool, sem_id_t sem_id)
     struct Thread* thd = NULL;
     DOUBLE_LIST_FOR_EACH_ENTRY(thd, &sem->wait_list_guard, node)
     {
-        assert(thd != NULL);
+        assert(thd != NULL && thd->state == BLOCKED);
         xizi_task_manager.task_unblock(thd);
+    }
+
+    rbt_delete(&sem_pool->sem_pool_map, sem_id);
+    doubleListDel(&sem->sem_list_node);
+    slab_free(&sem_pool->allocator, sem);
+    sem_pool->nr_sem--;
+
+    return true;
+}
+
+bool ksemaphore_free_safe(struct XiziSemaphorePool* sem_pool, sem_id_t sem_id, struct Thread* target)
+{
+    /* find sem */
+    struct ksemaphore* sem = ksemaphore_get_by_id(sem_pool, sem_id);
+    // invalid sem id
+    if (sem == NULL) {
+        return false;
+    }
+
+    struct Thread* thd = NULL;
+    DOUBLE_LIST_FOR_EACH_ENTRY(thd, &sem->wait_list_guard, node)
+    {
+        assert(thd != NULL);
+        if (target != thd && thd->state == BLOCKED) {
+            xizi_task_manager.task_unblock(thd);
+        }
     }
 
     rbt_delete(&sem_pool->sem_pool_map, sem_id);
