@@ -154,7 +154,7 @@ int mmap_with_attr(uintptr_t vaddr, uintptr_t paddr, int len, uintptr_t attr)
         .type = SYS_MMAP_CUSTOMIZE,
         .attr = attr,
     };
-    return syscall(SYSCALL_MMAP, (intptr_t)vaddr, (intptr_t)paddr, (intptr_t)len, (intptr_t)&info);
+    return syscall(SYSCALL_MMAP, (intptr_t)&vaddr, (intptr_t)&paddr, (intptr_t)len, (intptr_t)&info);
 }
 
 int register_irq(int irq, int opcode)
