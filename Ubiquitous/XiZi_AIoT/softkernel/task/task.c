@@ -99,54 +99,6 @@ static void _task_manager_init()
     ready_task_priority = 0;
 }
 
-int _task_return_sys_resources(struct Thread* ptask)
-{
-    assert(ptask != NULL);
-
-    /* handle sessions for condition 1, ref. delete_share_pages() */
-    // close all server_sessions
-    while (!IS_DOUBLE_LIST_EMPTY(&ptask->svr_sess_listhead)) {
-        // RbtNode* sess_ref_node = ptask->svr_sess_map.root;
-        struct server_session* svr_session = CONTAINER_OF(ptask->svr_sess_listhead.next, struct server_session, node);
-        server_close_session(ptask, svr_session);
-    }
-
-    // close all client_sessions
-    while (!IS_DOUBLE_LIST_EMPTY(&ptask->cli_sess_listhead)) {
-        // RbtNode* sess_ref_node = ptask->cli_sess_map.root;
-        struct client_session* cli_session = CONTAINER_OF(ptask->cli_sess_listhead.next, struct client_session, node);
-        client_close_session(ptask, cli_session);
-
-        // info server that session is closed
-        struct session_backend* session_backend = CLIENT_SESSION_BACKEND(cli_session);
-        struct Thread* server_to_info = session_backend->server;
-        if (!enqueue(&server_to_info->sessions_to_be_handle, 0, (void*)&session_backend->server_side)) {
-            // @todo fix memory leak
-        } else {
-            assert(!queue_is_empty(&server_to_info->sessions_to_be_handle));
-            if (server_to_info->state == BLOCKED) {
-                xizi_task_manager.task_unblock(session_backend->server);
-            }
-        }
-    }
-
-    /* delete server identifier */
-    if (ptask->server_identifier.meta != NULL) {
-        // @todo figure out server-identifier ownership
-        struct TraceTag server_identifier_owner;
-        AchieveResourceTag(&server_identifier_owner, RequireRootTag(), "softkernel/server-identifier");
-        assert(server_identifier_owner.meta != NULL);
-        assert(DeleteResource(&ptask->server_identifier, &server_identifier_owner));
-    }
-
-    // delete registered irq if there is one
-    if (ptask->bind_irq) {
-        sys_unbind_irq_all(ptask);
-    }
-
-    return 0;
-}
-
 extern void trap_return(void);
 __attribute__((optimize("O0"))) void task_prepare_enter()
 {
@@ -162,60 +114,120 @@ static void _free_thread(struct Thread* task)
         ERROR("deallocating a NULL task\n");
         return;
     }
+    assert(task->state >= INIT);
+    assert(task->memspace != NULL);
 
-    _task_return_sys_resources(task);
+    // ignore [name, tid, dead, ]
+    // case thread context [kern_stack_addr, ]
 
-    /* free thread's user stack */
-    if (task->thread_context.user_stack_idx != -1) {
-        // stack is mapped in vspace, so it should be freed from pgdir
-        assert(task->thread_context.user_stack_idx >= 0 && task->thread_context.user_stack_idx < 64);
-        assert(task->memspace != NULL);
-
-        /* the stack must have be set in memspace if bitmap has been set */
-        assert(xizi_pager.unmap_pages(task->memspace->pgdir.pd_addr, task->thread_context.uspace_stack_addr, USER_STACK_SIZE));
-        bitmap64_free(&task->memspace->thread_stack_idx_bitmap, task->thread_context.user_stack_idx);
-        /* thread's user stack space is also allocated for kernel free space */
-        assert(kfree((char*)task->thread_context.ustack_kvaddr));
-
-        if (task->memspace != NULL) {
-            task->memspace->mem_size -= USER_STACK_SIZE;
-        }
-    }
-
-    // remove thread from used task list
-    task_node_leave_list(task);
-
-    /* free memspace if needed to */
-    if (task->memspace != NULL) {
-        /* free thread's kernel stack */
-        if (task->thread_context.kern_stack_addr) {
-            // kfree_by_ownership(task->memspace->kernspace_mem_usage.tag, (char*)task->thread_context.kern_stack_addr);
+    /* 1. close all ipcall sessions */
+    ERROR_FREE
+    {
+        /* handle sessions for condition 1, ref. delete_share_pages() */
+        // close all server_sessions
+        while (!IS_DOUBLE_LIST_EMPTY(&task->svr_sess_listhead)) {
+            // RbtNode* sess_ref_node = ptask->svr_sess_map.root;
+            struct server_session* svr_session = CONTAINER_OF(task->svr_sess_listhead.next, struct server_session, node);
+            server_close_session(task, svr_session);
         }
 
-        // awake deamon in this memspace
-        if (task->memspace->thread_to_notify != NULL) {
-            if (task->memspace->thread_to_notify != task) {
-                if (task->memspace->thread_to_notify->state == BLOCKED) {
-                    xizi_task_manager.task_unblock(task->memspace->thread_to_notify);
-                } else {
-                    task->memspace->thread_to_notify->advance_unblock = true;
+        // close all client_sessions
+        while (!IS_DOUBLE_LIST_EMPTY(&task->cli_sess_listhead)) {
+            // RbtNode* sess_ref_node = ptask->cli_sess_map.root;
+            struct client_session* cli_session = CONTAINER_OF(task->cli_sess_listhead.next, struct client_session, node);
+            client_close_session(task, cli_session);
+
+            // info server that session is closed
+            struct session_backend* session_backend = CLIENT_SESSION_BACKEND(cli_session);
+            struct Thread* server_to_info = session_backend->server;
+            if (!enqueue(&server_to_info->sessions_to_be_handle, 0, (void*)&session_backend->server_side)) {
+                // @todo fix memory leak
+            } else {
+                assert(!queue_is_empty(&server_to_info->sessions_to_be_handle));
+                if (server_to_info->state == BLOCKED) {
+                    xizi_task_manager.task_unblock(session_backend->server);
                 }
-            } else if (task->memspace->thread_to_notify == task) {
-                task->memspace->thread_to_notify = NULL;
             }
         }
 
-        doubleListDel(&task->memspace_list_node);
+        assert(IS_DOUBLE_LIST_EMPTY(&task->svr_sess_listhead));
+        assert(IS_DOUBLE_LIST_EMPTY(&task->cli_sess_listhead));
+        // assert(rbt_is_empty(&task->svr_sess_map));
+        // assert(rbt_is_empty(&task->cli_sess_map));
 
-        /* free memspace if thread is the last one using it */
-        if (IS_DOUBLE_LIST_EMPTY(&task->memspace->thread_list_guard)) {
-            // free memspace
-            free_memspace(task->memspace);
+        /// @todo handle server transition
+        /* delete server identifier */
+        if (task->server_identifier.meta != NULL) {
+            // @todo figure out server-identifier ownership
+            struct TraceTag server_identifier_owner;
+            AchieveResourceTag(&server_identifier_owner, RequireRootTag(), "softkernel/server-identifier");
+            assert(server_identifier_owner.meta != NULL);
+            assert(DeleteResource(&task->server_identifier, &server_identifier_owner));
+        }
+    }
+
+    /* 2. quit interrupt handling */
+    ERROR_FREE
+    {
+        // delete registered irq if there is one
+        if (task->bind_irq) {
+            sys_unbind_irq_all(task);
+        }
+    }
+
+    /* 3. quit schedule */
+    ERROR_FREE
+    {
+        // remove thread from used task list
+        task_node_leave_list(task);
+        /// ignore [ticks, sleep context, state]
+    }
+
+    /* 3. free context */
+    ERROR_FREE
+    {
+        /* free thread's kernel stack */
+        assert(task->thread_context.kern_stack_addr != (uintptr_t)NULL);
+        assert(kfree_by_ownership(task->memspace->kernspace_mem_usage.tag, (void*)task->thread_context.kern_stack_addr));
+
+        /* free thread's user stack */
+        if (task->thread_context.user_stack_idx != -1) {
+            // stack is mapped in vspace, so it should be freed from pgdir
+            assert(task->memspace != NULL);
+            assert(task->thread_context.user_stack_idx >= 0 && task->thread_context.user_stack_idx < 64);
+
+            /* the stack must have be set in memspace if bitmap has been set */
+            assert(xizi_pager.unmap_pages(task->memspace->pgdir.pd_addr, task->thread_context.uspace_stack_addr, USER_STACK_SIZE));
+            bitmap64_free(&task->memspace->thread_stack_idx_bitmap, task->thread_context.user_stack_idx);
+            /* thread's user stack space is also allocated for kernel free space */
+            assert(kfree_by_ownership(task->memspace->kernspace_mem_usage.tag, (char*)task->thread_context.ustack_kvaddr));
+        }
+    }
+
+    /* free memspace if needed to */
+    doubleListDel(&task->memspace_list_node);
+    /* free memspace if thread is the last one using it */
+    if (IS_DOUBLE_LIST_EMPTY(&task->memspace->thread_list_guard)) {
+        // free memspace
+        free_memspace(task->memspace);
+    } else if (task->memspace->thread_to_notify != NULL) {
+        // awake deamon in this memspace
+        if (task->memspace->thread_to_notify != task) {
+            if (task->memspace->thread_to_notify->state == BLOCKED) {
+                xizi_task_manager.task_unblock(task->memspace->thread_to_notify);
+            } else {
+                task->memspace->thread_to_notify->advance_unblock = true;
+            }
+        } else if (task->memspace->thread_to_notify == task) {
+            task->memspace->thread_to_notify = NULL;
         }
     }
 
     // free task back to allocator
-    slab_free(&xizi_task_manager.task_allocator, (void*)task);
+    ERROR_FREE
+    {
+        slab_free(&xizi_task_manager.task_allocator, (void*)task);
+    }
 }
 
 /* alloc a new task with init */
@@ -280,12 +292,13 @@ static struct Thread* _new_thread(struct MemSpace* pmemspace)
     // [name]
     // [schedule related]
 
+    task->state = INIT;
     return task;
 }
 
 struct TaskLifecycleOperations task_lifecycle_ops = {
     .new_thread = _new_thread,
-    .free_pcb = _free_thread,
+    .free_thread = _free_thread,
 };
 
 static void _task_set_default_schedule_attr(struct Thread* task)
@@ -311,7 +324,7 @@ extern void context_switch(struct context**, struct context*);
 static void _scheduler(struct SchedulerRightGroup right_group)
 {
     struct MmuCommonDone* p_mmu_driver = AchieveResource(&right_group.mmu_driver_tag);
-//    struct XiziTrapDriver* p_intr_driver = AchieveResource(&right_group.intr_driver_tag);
+    //    struct XiziTrapDriver* p_intr_driver = AchieveResource(&right_group.intr_driver_tag);
     struct Thread* next_task;
     struct CPU* cpu = cur_cpu();
 

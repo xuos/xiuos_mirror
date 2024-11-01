@@ -49,7 +49,7 @@ struct Thread* max_priority_runnable_task(void)
         } else if (task->dead && task->state != RUNNING) {
 
             struct TaskLifecycleOperations* tlo = GetSysObject(struct TaskLifecycleOperations, &xizi_task_manager.task_lifecycle_ops_tag);
-            tlo->free_pcb(task);
+            tlo->free_thread(task);
             return NULL;
         }
     }
@@ -67,7 +67,7 @@ struct Thread* round_robin_runnable_task(uint32_t priority)
             return task;
         } else if (task->dead && task->state != RUNNING) {
             struct TaskLifecycleOperations* tlo = GetSysObject(struct TaskLifecycleOperations, &xizi_task_manager.task_lifecycle_ops_tag);
-            tlo->free_pcb(task);
+            tlo->free_thread(task);
             return NULL;
         }
     }
