@@ -21,6 +21,7 @@
 #include "netif/ethernet.h"
 #include "sys_arch.h"
 #include "lwip/sockets.h"
+#include "arch/ethernetif.h"
 
 extern struct netif gnetif;
 
@@ -89,6 +90,10 @@ int IPC_DO_SERVE_FUNC(Ipc_setsockopt)(int *s, int *level, int *optname, const vo
     return setsockopt(*s, *level, *optname, optval, *optlen);
 }
 
+// The interface between lwip and rndis
+int IPC_DO_SERVE_FUNC(Ipc_lwip_rndis_data_recv)(void *dataptr, size_t *len){
+    return lwip_rndis_data_recv(dataptr, *len);
+}
 
 IPC_SERVER_INTERFACE(Ipc_socket, 3);
 IPC_SERVER_INTERFACE(Ipc_bind, 3);
@@ -103,6 +108,8 @@ IPC_SERVER_INTERFACE(Ipc_send, 4);
 IPC_SERVER_INTERFACE(Ipc_write, 3);
 IPC_SERVER_INTERFACE(Ipc_close, 1);
 IPC_SERVER_INTERFACE(Ipc_setsockopt, 5);
+// The interface between lwip and rndis
+IPC_SERVER_INTERFACE(Ipc_lwip_rndis_data_recv, 2);
 
 IPC_SERVER_REGISTER_INTERFACES(IpcLWIPServer, 12, 
         Ipc_socket, 
@@ -117,7 +124,8 @@ IPC_SERVER_REGISTER_INTERFACES(IpcLWIPServer, 12,
         Ipc_send, 
         Ipc_write, 
         Ipc_close,
-        Ipc_setsockopt);
+        Ipc_setsockopt,
+        Ipc_lwip_rndis_data_recv);
 
 int main(int argc, char* argv[]){
     char lwip_ipaddr[4] = { 192, 168, 130, 77 };

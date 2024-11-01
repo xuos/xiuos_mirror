@@ -286,7 +286,6 @@
 #define GMAC_DESC3_CIC   (0x3 << 16)
 
 #define DES3_ERROR_SUMMARY (1 << 15)
-#define DES3_ERROR_SUMMARY (1 << 15)
 
 /* Generic MII registers. */
 #define MII_BMCR        0x00    /* Basic mode control register */
@@ -1794,8 +1793,8 @@ HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
 	value |= (0x2 & DMA_AXI_OSR_MAX) << DMA_AXI_RD_OSR_LMT_SHIFT;
 
     /* DMA init */
-    WRITE_REG(pGMAC->pReg->DMA_SYSBUS_MODE, value | DMA_SYSBUS_MODE_BLEN16 |
-              DMA_SYSBUS_MODE_BLEN8 | DMA_SYSBUS_MODE_BLEN4);
+    WRITE_REG(pGMAC->pReg->DMA_SYSBUS_MODE, DMA_SYSBUS_MODE_BLEN16 |
+              DMA_SYSBUS_MODE_BLEN8 | DMA_SYSBUS_MODE_BLEN4 | 1 << 12 | 1 << 14);
 
     /* Mask interrupts by writing to CSR7 */
     WRITE_REG(pGMAC->pReg->DMA_CH0_INTERRUPT_ENABLE, DMA_CHAN_INTR_DEFAULT_MASK);
@@ -1815,10 +1814,6 @@ HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
     WRITE_REG(pGMAC->pReg->DMA_CH0_RXDESC_LIST_ADDRESS, (uint32_t)(uint64_t)pGMAC->rxDescs_dma);
     WRITE_REG(pGMAC->pReg->DMA_CH0_RXDESC_TAIL_POINTER,
               (uint32_t)(uint64_t)(pGMAC->rxDescs_dma + pGMAC->rxSize));
-
-    value = READ_REG(pGMAC->pReg->DMA_CH0_CONTROL);
-    value = value | 1 << 16;
-    WRITE_REG(pGMAC->pReg->DMA_CH0_CONTROL, value);
 
     /* init tx chan */
     value = READ_REG(pGMAC->pReg->DMA_CH0_TX_CONTROL);
@@ -2066,6 +2061,7 @@ uint8_t *HAL_GMAC_Recv(struct GMAC_HANDLE *pGMAC, int32_t *length)
 
     *length = 0;
     desc = pGMAC->rxDescs + pGMAC->rxDescIdx;
+    HAL_DBG("Rx at %p\n", desc->des0);
     des3 = desc->des3;
     if (des3 & GMAC_DESC3_OWN) {
         HAL_DBG("%p: RX packet not available\n", desc->des0);
@@ -2125,9 +2121,10 @@ void HAL_GMAC_CleanRX(struct GMAC_HANDLE *pGMAC)
     desc->des1 = 0;
     desc->des2 = 0;
     desc->des3 = GMAC_DESC3_OWN | GMAC_DESC3_BUF1V | GMAC_DESC3_IOC;
-
-    WRITE_REG(pGMAC->pReg->DMA_CH0_RXDESC_TAIL_POINTER, 
-                (uint32_t)(uint64_t)(pGMAC->rxDescs_dma + pGMAC->rxDescIdx));
+    HAL_DBG("Clean buff  %p\n", desc->des0);
+    desc_dma = pGMAC->rxDescs_dma + pGMAC->rxDescIdx;
+    HAL_DBG("Clean desc %p\n", desc_dma);
+    WRITE_REG(pGMAC->pReg->DMA_CH0_RXDESC_TAIL_POINTER, (uint32_t)(uint64_t)desc_dma);
 
     pGMAC->rxDescIdx++;
     pGMAC->rxDescIdx %= pGMAC->rxSize;
