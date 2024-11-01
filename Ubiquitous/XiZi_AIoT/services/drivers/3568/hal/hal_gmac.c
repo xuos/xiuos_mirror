@@ -283,7 +283,6 @@
 #define GMAC_DESC3_FD    (0x1 << 29)
 #define GMAC_DESC3_LD    (0x1 << 28)
 #define GMAC_DESC3_BUF1V (0x1 << 24)
-#define GMAC_DESC3_CIC   (0x3 << 16)
 
 #define DES3_ERROR_SUMMARY (1 << 15)
 
@@ -1124,7 +1123,7 @@ int32_t HAL_GMAC_MDIORead(struct GMAC_HANDLE *pGMAC, int32_t mdioAddr,
 
     HAL_ASSERT(pGMAC != NULL);
 
-    // HAL_DBG("Mdio Read addr=%ld, reg=%ld\n", mdioAddr, mdioReg);
+    HAL_DBG("Mdio Read addr=%ld, reg=%ld\n", mdioAddr, mdioReg);
     status = Mdio_WaitIdle(pGMAC);
     if (status) {
         HAL_DBG("MDIO not idle at entry");
@@ -1174,8 +1173,8 @@ HAL_Status HAL_GMAC_MDIOWrite(struct GMAC_HANDLE *pGMAC, int32_t mdioAddr,
 
     HAL_ASSERT(pGMAC != NULL);
 
-    // HAL_DBG("%s(addr=%lx, reg=%ld, val=%x):\n", __func__,
-    //         mdioAddr, mdioReg, mdioVal);
+    HAL_DBG("%s(addr=%lx, reg=%ld, val=%x):\n", __func__,
+            mdioAddr, mdioReg, mdioVal);
     status = Mdio_WaitIdle(pGMAC);
     if (status) {
         HAL_DBG("MDIO not idle at entry");
@@ -1348,6 +1347,7 @@ HAL_Status HAL_GMAC_PHYParseLink(struct GMAC_HANDLE *pGMAC)
     if (pGMAC->phyStatus.neg == PHY_AUTONEG_ENABLE) {
         uint32_t lpa = 0, estatus = 0;
         int32_t gblpa = 0;
+
         /* Check for gigabit capability */
         if (pGMAC->phyStatus.supported & (HAL_GMAC_PHY_SUPPORTED_1000baseT_Full |
                                           HAL_GMAC_PHY_SUPPORTED_1000baseT_Half)) {
@@ -1746,13 +1746,6 @@ HAL_Status HAL_GMAC_AdjustLink(struct GMAC_HANDLE *pGMAC, int32_t txDelay,
   *
   * @return HAL status
   */
-#define GENMASK(h, l)		(((1U << ((h) - (l) + 1)) - 1) << (l))
-#define DMA_AXI_WR_OSR_LMT		GENMASK(27, 24)
-#define DMA_AXI_WR_OSR_LMT_SHIFT	24
-#define DMA_AXI_RD_OSR_LMT		GENMASK(19, 16)
-#define DMA_AXI_RD_OSR_LMT_SHIFT	16
-#define DMA_AXI_OSR_MAX			0xf
-
 HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
 {
     uint32_t mmc_mode = MMC_CNTRL_RESET_ON_READ | MMC_CNTRL_COUNTER_RESET |
@@ -1771,7 +1764,6 @@ HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
     value = READ_REG(pGMAC->pReg->DMA_MODE);
     WRITE_REG(pGMAC->pReg->DMA_MODE, value | DMA_MODE_SWR);
     /* Wait for software Reset */
-    HAL_DelayMs(100);
     while (limit--) {
         if (!(READ_REG(pGMAC->pReg->DMA_MODE) & DMA_MODE_SWR)) {
             break;
@@ -1785,12 +1777,6 @@ HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
     }
 
     HAL_DelayMs(100);
-    value = READ_REG(pGMAC->pReg->DMA_SYSBUS_MODE);
-    value &= ~DMA_AXI_WR_OSR_LMT;
-	value |= (0x0 & DMA_AXI_OSR_MAX) << DMA_AXI_WR_OSR_LMT_SHIFT;
-
-	value &= ~DMA_AXI_RD_OSR_LMT;
-	value |= (0x2 & DMA_AXI_OSR_MAX) << DMA_AXI_RD_OSR_LMT_SHIFT;
 
     /* DMA init */
     WRITE_REG(pGMAC->pReg->DMA_SYSBUS_MODE, DMA_SYSBUS_MODE_BLEN16 |
@@ -1803,7 +1789,6 @@ HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
     /* Set the HW DMA mode and the COE */
     txFifosz = 128 << ((hwCap & GMAC_HW_TXFIFOSIZE) >> GMAC_HW_TXFIFOSIZE_SHIFT);
     rxFifosz = 128 << ((hwCap & GMAC_HW_RXFIFOSIZE) >> GMAC_HW_RXFIFOSIZE_SHIFT);
-    
 
     /* init rx chan */
     value = READ_REG(pGMAC->pReg->DMA_CH0_RX_CONTROL);
@@ -1817,7 +1802,7 @@ HAL_Status HAL_GMAC_Start(struct GMAC_HANDLE *pGMAC, uint8_t *addr)
 
     /* init tx chan */
     value = READ_REG(pGMAC->pReg->DMA_CH0_TX_CONTROL);
-    value = value | (32 << DMA_CH0_TX_CONTROL_TXPBL_SHIFT);
+    value = value | (8 << DMA_CH0_TX_CONTROL_TXPBL_SHIFT);
     value |= DMA_CH0_TX_CONTROL_OSF;
     WRITE_REG(pGMAC->pReg->DMA_CH0_TX_CONTROL, value);
 
@@ -2017,7 +2002,7 @@ HAL_Status HAL_GMAC_Send(struct GMAC_HANDLE *pGMAC, void *packet,
     
     desc->des0 = (uint32_t)(uint64_t)packet;
     desc->des1 = 0;
-    desc->des2 = length | 1<<31;
+    desc->des2 = length;
     /*
      * Make sure that if HW sees the _OWN write below, it will see all the
      * writes to the rest of the descriptor too.
@@ -2064,7 +2049,7 @@ uint8_t *HAL_GMAC_Recv(struct GMAC_HANDLE *pGMAC, int32_t *length)
     HAL_DBG("Rx at %p\n", desc->des0);
     des3 = desc->des3;
     if (des3 & GMAC_DESC3_OWN) {
-        HAL_DBG("%p: RX packet not available\n", desc->des0);
+        HAL_DBG("%s: RX packet not available\n", __func__);
 
         return NULL;
     }
@@ -2187,6 +2172,7 @@ HAL_Status HAL_GMAC_Init(struct GMAC_HANDLE *pGMAC, struct GMAC_REG *pReg,
 
     pGMAC->txDescIdx = 0;
     pGMAC->rxDescIdx = 0;
+
     /* Get CR bits depending on hclk value */
     if ((freq >= 20000000) && (freq < 35000000)) {
         /* CSR Clock Range between 20-35 MHz */

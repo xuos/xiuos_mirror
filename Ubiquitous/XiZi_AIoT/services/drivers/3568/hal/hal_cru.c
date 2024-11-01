@@ -115,8 +115,8 @@
 
 #define CRU_PLL_ROUND_UP_TO_KHZ(x) (HAL_DIV_ROUND_UP((x), KHZ) * KHZ)
 
-#define CRU_READ(r)           (*(volatile uint32_t *)((uintptr_t)(r)))
-#define CRU_WRITE(r, b, w, v) (*(volatile uint32_t *)((uintptr_t)(r)) = ((w) << (16) | (v) << (b)))
+#define CRU_READ(r)           (*(volatile uint32_t *)(r))
+#define CRU_WRITE(r, b, w, v) (*(volatile uint32_t *)(r) = ((w) << (16) | (v) << (b)))
 
 /********************* Private Structure Definition **************************/
 static struct PLL_CONFIG g_rockchipAutoTable;
@@ -145,22 +145,6 @@ static uint32_t CRU_Gcd(uint32_t m, uint32_t n)
 static int isBetterFreq(uint32_t now, uint32_t new, uint32_t best)
 {
     return (new <= now && new > best);
-}
-
-int HAL_CRU_FreqGetMuxArray(uint32_t freq, uint32_t *table, int num)
-{
-    uint32_t best = 0, mux = 0;
-    int i;
-
-    for (i = 0; i < num; i++) {
-        if (isBetterFreq(freq, table[i], best)) {
-            best = table[i];
-            mux = i;
-            break;
-        }
-    }
-
-    return mux;
 }
 
 int HAL_CRU_FreqGetMux4(uint32_t freq, uint32_t freq0, uint32_t freq1,
@@ -207,17 +191,6 @@ int HAL_CRU_FreqGetMux2(uint32_t freq, uint32_t freq0, uint32_t freq1)
     return HAL_CRU_FreqGetMux4(freq, freq0, freq1, freq1, freq1);
 }
 
-uint32_t HAL_CRU_MuxGetFreqArray(uint32_t muxName, uint32_t *table, int num)
-{
-    uint32_t mux = HAL_CRU_ClkGetMux(muxName);
-
-    if (mux <= (uint32_t)num) {
-        return table[mux];
-    } else {
-        return HAL_INVAL;
-    }
-}
-
 uint32_t HAL_CRU_MuxGetFreq4(uint32_t muxName, uint32_t freq0, uint32_t freq1,
                              uint32_t freq2, uint32_t freq3)
 {
@@ -248,30 +221,6 @@ uint32_t HAL_CRU_MuxGetFreq3(uint32_t muxName, uint32_t freq0,
 uint32_t HAL_CRU_MuxGetFreq2(uint32_t muxName, uint32_t freq0, uint32_t freq1)
 {
     return HAL_CRU_MuxGetFreq4(muxName, freq0, freq1, freq1, freq1);
-}
-
-int HAL_CRU_RoundFreqGetMuxArray(uint32_t freq, uint32_t *table, int num, uint32_t *pFreqOut, bool is_div)
-{
-    uint32_t mux = 0;
-    int i = 0;
-
-    for (i = 0; i < num; i++) {
-        if (is_div) {
-            if (table[i] && (table[i] % freq == 0)) {
-                mux = i;
-                break;
-            }
-        } else {
-            if (table[i] && (table[i] == freq)) {
-                mux = i;
-                break;
-            }
-        }
-    }
-
-    *pFreqOut = table[mux];
-
-    return mux;
 }
 
 int HAL_CRU_RoundFreqGetMux4(uint32_t freq, uint32_t pFreq0,
@@ -862,7 +811,7 @@ HAL_Status HAL_CRU_SetPllPowerDown(struct PLL_SETUP *pSetup)
  */
 uint32_t HAL_CRU_GetPllFreq(struct PLL_SETUP *pSetup)
 {
-    uint64_t refDiv, fbDiv, postdDv1, postDiv2, frac, dsmpd;
+    uint32_t refDiv, fbDiv, postdDv1, postDiv2, frac, dsmpd;
     uint32_t mode = 0, rate = PLL_INPUT_OSC_RATE;
 
     mode = PLL_GET_PLLMODE(READ_REG(*(pSetup->modeOffset)), pSetup->modeShift,
@@ -1204,18 +1153,16 @@ HAL_Status HAL_CRU_ClkResetSyncDeassert(int numClks, uint32_t *clks)
     return HAL_OK;
 }
 
-HAL_SECTION_SRAM_CODE
 HAL_Status HAL_CRU_ClkSetDiv(uint32_t divName, uint32_t divValue)
 {
-    uint32_t shift, mask, index, maxDiv;
+    uint32_t shift, mask, index;
 
     index = CLK_DIV_GET_REG_OFFSET(divName);
     shift = CLK_DIV_GET_BITS_SHIFT(divName);
     HAL_ASSERT(shift < 16);
     mask = CLK_DIV_GET_MASK(divName);
-    maxDiv = CLK_DIV_GET_MAXDIV(divName) + 1;
-    if (divValue > maxDiv) {
-        divValue = maxDiv;
+    if (divValue > mask) {
+        divValue = mask;
     }
 
 #ifdef CRU_CLK_DIV_CON_CNT
@@ -1387,31 +1334,6 @@ HAL_Status HAL_CRU_FracdivGetConfig(uint32_t rateOut, uint32_t rate,
         *denominator *= 4;
     }
     if (*numerator > 0xffff || *denominator > 0xffff) {
-        return HAL_INVAL;
-    }
-
-    return HAL_OK;
-}
-
-HAL_Status HAL_CRU_FracdivGetConfigV2(uint32_t rateOut, uint32_t rate,
-                                      uint32_t *numerator,
-                                      uint32_t *denominator)
-{
-    uint32_t gcdVal;
-
-    gcdVal = CRU_Gcd(rate, rateOut);
-    if (!gcdVal) {
-        return HAL_ERROR;
-    }
-
-    *numerator = rateOut / gcdVal;
-    *denominator = rate / gcdVal;
-
-    if (*numerator < 4) {
-        *numerator *= 4;
-        *denominator *= 4;
-    }
-    if (*numerator > 0xffffff || *denominator > 0xffffff) {
         return HAL_INVAL;
     }
 
