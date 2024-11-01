@@ -58,7 +58,7 @@ int sys_spawn(char* img_start, char* name, char** argv)
         ERROR("Unable to new task control block %x.\n");
         // error task allocation may free memspace before hand
         // @todo use task ref map to handle this scene
-        if (NULL != pmemspace->tag.meta) {
+        if (NULL != pmemspace->tag.inner_node) {
             free_memspace(pmemspace);
         }
 

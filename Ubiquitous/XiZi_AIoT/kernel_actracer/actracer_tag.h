@@ -20,7 +20,8 @@ typedef struct TracerNode {
     struct double_list_node children_guard;
 } TracerNode;
 
-/// @brief tag for other module to reference trace meta
+/// @brief tag for other module to reference trace inner_node
 typedef struct TraceTag {
-    TracerNode* meta;
+    TracerNode* inner_node;
+    uint32_t authority;
 } TraceTag;

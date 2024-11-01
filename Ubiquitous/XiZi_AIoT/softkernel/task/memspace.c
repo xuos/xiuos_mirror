@@ -61,7 +61,7 @@ struct MemSpace* alloc_memspace(char* name)
         slab_free(&xizi_task_manager.memspace_allocator, (void*)pmemspace);
         return NULL;
     }
-    assert(pmemspace->tag.meta != NULL);
+    assert(pmemspace->tag.inner_node != NULL);
 
     if (!CreateResourceTag(&pmemspace->kernspace_mem_usage.tag, &pmemspace->tag, "MemUsage", TRACER_SYSOBJECT, (void*)&pmemspace->kernspace_mem_usage) || //
         !CreateResourceTag(&pmemspace->userspace_mem_usage.tag, &pmemspace->tag, "UserMemUsage", TRACER_SYSOBJECT, (void*)&pmemspace->userspace_mem_usage) || //

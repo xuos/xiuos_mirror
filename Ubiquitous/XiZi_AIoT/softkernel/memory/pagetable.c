@@ -265,7 +265,7 @@ struct TopLevelPageDirectory kern_pgdir;
 
 void load_kern_pgdir(struct TraceTag* mmu_driver_tag, struct TraceTag* intr_driver_tag)
 {
-    if (mmu_driver_tag->meta == NULL) {
+    if (mmu_driver_tag->inner_node == NULL) {
         ERROR("Invalid mmu driver tag.\n");
         return;
     }

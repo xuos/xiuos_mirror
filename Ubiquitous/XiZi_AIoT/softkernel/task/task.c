@@ -157,11 +157,11 @@ static void _free_thread(struct Thread* task)
 
         /// @todo handle server transition
         /* delete server identifier */
-        if (task->server_identifier.meta != NULL) {
+        if (task->server_identifier.inner_node != NULL) {
             // @todo figure out server-identifier ownership
             struct TraceTag server_identifier_owner;
             AchieveResourceTag(&server_identifier_owner, RequireRootTag(), "softkernel/server-identifier");
-            assert(server_identifier_owner.meta != NULL);
+            assert(server_identifier_owner.inner_node != NULL);
             assert(DeleteResource(&task->server_identifier, &server_identifier_owner));
         }
     }
@@ -286,7 +286,7 @@ static struct Thread* _new_thread(struct MemSpace* pmemspace)
         queue_init(&task->sessions_in_handle);
         queue_init(&task->sessions_to_be_handle);
         /// server identifier
-        task->server_identifier.meta = NULL;
+        task->server_identifier.inner_node = NULL;
     }
 
     // [name]
