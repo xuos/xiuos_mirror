@@ -151,7 +151,7 @@ void usbh_rndis_run(struct usbh_rndis *rndis_class)
     vaddr = USB_MEM_VIRADDR_ALLOC;
     paddr = 0;
     tx_buffer = (uint8_t *)vaddr;
-    ret = naive_mmap(&vaddr, &paddr, RNDIS_ETH_BUFFER_LEN, true);
+    ret = usb_mmap(&vaddr, &paddr, RNDIS_ETH_BUFFER_LEN, true);
     if(ret != 0){
         USB_LOG_ERR("tx_buf_ptr allocate error, ret: %d\n", ret);
         return;
@@ -162,7 +162,7 @@ void usbh_rndis_run(struct usbh_rndis *rndis_class)
     vaddr = USB_MEM_VIRADDR_ALLOC;
     paddr = 0;
     rx_buffer = (uint8_t *)vaddr;
-    ret = naive_mmap(&vaddr, &paddr, RNDIS_RXETH_BUFFER_LEN, true);
+    ret = usb_mmap(&vaddr, &paddr, RNDIS_RXETH_BUFFER_LEN, true);
     if(ret != 0){
         USB_LOG_ERR("rx_buf_ptr allocate error, ret: %d\n", ret);
         return;

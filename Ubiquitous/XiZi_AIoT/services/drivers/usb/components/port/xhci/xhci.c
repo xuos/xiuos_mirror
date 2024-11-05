@@ -699,7 +699,7 @@ static int xhci_dcbaa_alloc ( struct xhci_host *xhci ) {
 	dcbaap_addr = USB_MEM_VIRADDR_ALLOC;
 	dcbaap_phy = 0;
 	xhci->dcbaa_addr = dcbaap_addr;
-	rc = naive_mmap(&dcbaap_addr, &dcbaap_phy, len, true);
+	rc = usb_mmap(&dcbaap_addr, &dcbaap_phy, len, true);
 
 	if(rc != 0){
 		USB_LOG_ERR("XHCI %s could not allocate DCBAA\n", xhci->name );
@@ -769,7 +769,7 @@ static int xhci_scratchpad_alloc ( struct xhci_host *xhci ) {
     phy_addr = 0;
     scratch->array_addr = (void *)vir_addr;
 
-    rc = naive_mmap(&vir_addr, &phy_addr, array_len, true);
+    rc = usb_mmap(&vir_addr, &phy_addr, array_len, true);
 
     if(rc != 0){
         USB_LOG_ERR("XHCI %s could not allocate scratch buffer\n", xhci->name );
@@ -801,7 +801,7 @@ static int xhci_scratchpad_alloc ( struct xhci_host *xhci ) {
         phy_page_addr = 0;
         scratch->sp_buffers[i] = (void *)vir_page_addr;
 
-        rc = naive_mmap(&vir_page_addr, &phy_page_addr, xhci->pagesize, true);
+        rc = usb_mmap(&vir_page_addr, &phy_page_addr, xhci->pagesize, true);
 
         if(rc != 0){
 			USB_LOG_ERR("XHCI %s could not allocate scratchpad buffers\n",
@@ -900,7 +900,7 @@ static int xhci_command_alloc ( struct xhci_host *xhci ) {
     cmds_phy = 0;
     xhci->cmds_addr = cmds_addr;
 
-    rc = naive_mmap(&cmds_addr, &cmds_phy, len, true);
+    rc = usb_mmap(&cmds_addr, &cmds_phy, len, true);
 
     if(rc != 0){
         USB_LOG_ERR("XHCI %s could not allocate CMD RING\n", xhci->name );
@@ -970,7 +970,7 @@ static int xhci_event_alloc ( struct xhci_host *xhci ) {
     evts_phy = 0;
     xhci->evts_addr = evts_addr;
 
-    rc = naive_mmap(&evts_addr, &evts_phy, len, true);
+    rc = usb_mmap(&evts_addr, &evts_phy, len, true);
 
     if(rc != 0){
         USB_LOG_ERR("XHCI %s could not allocate Event RING\n", xhci->name );
@@ -998,7 +998,7 @@ static int xhci_event_alloc ( struct xhci_host *xhci ) {
     eseg_addr = USB_MEM_VIRADDR_ALLOC;
     eseg_phy = 0;
     xhci->eseg_addr = eseg_addr;
-    rc = naive_mmap(&eseg_addr, &eseg_phy, len, true);
+    rc = usb_mmap(&eseg_addr, &eseg_phy, len, true);
     if(rc != 0){
         USB_LOG_ERR("XHCI %s could not allocate Event Segment\n", xhci->name );
         rc = -ENOMEM;
@@ -1880,7 +1880,7 @@ static int xhci_context ( struct xhci_host *xhci, struct xhci_slot *slot,
 	input_vir = USB_MEM_VIRADDR_ALLOC;
 	input_phy = 0;
 	input = (void *)input_vir;
-	rc = naive_mmap(&input_vir, &input_phy, len, true);
+	rc = usb_mmap(&input_vir, &input_phy, len, true);
 	if(rc != 0){
 		USB_LOG_ERR("XHCI %s could not allocate xhci context\n", xhci->name );
 		rc = -ENOMEM;
@@ -2147,7 +2147,7 @@ int xhci_device_open ( struct xhci_host *xhci, struct xhci_endpoint *ep, int *sl
 	context_vir = USB_MEM_VIRADDR_ALLOC;
 	context_phy = 0;
 	slot->context_vir = context_vir;
-	rc = naive_mmap(&context_vir, &context_phy, len, true);
+	rc = usb_mmap(&context_vir, &context_phy, len, true);
 	if(rc != 0){
 		USB_LOG_ERR("XHCI %s could not allocate xhci device context\n", xhci->name );
 		rc = -ENOMEM;

@@ -432,7 +432,7 @@ int dwc3_alloc_scratch_buffers(struct dwc3 *dwc){
     phy_addr = 0;
     dwc->scratchbuf = (void *)vir_addr;
 
-    ret = naive_mmap(&vir_addr, &phy_addr, len, true);
+    ret = usb_mmap(&vir_addr, &phy_addr, len, true);
     
     if(ret != 0){
         USB_LOG_ERR("could not allocate DWC3 scratch buffers!\n");
@@ -536,7 +536,7 @@ struct dwc3_event_buffer *dwc3_alloc_one_event_buffer(struct dwc3 *dwc, unsigned
     phy_addr = 0;
     evt->buf = (void *)vir_addr;
 
-    ret = naive_mmap(&vir_addr, &phy_addr, length, true);
+    ret = usb_mmap(&vir_addr, &phy_addr, length, true);
     
     if(ret != 0){
         USB_LOG_ERR("could not allocate DWC3 event buffers!\n");

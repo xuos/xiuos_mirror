@@ -62,6 +62,11 @@ void usb_hc_free(void* ptr){
         free(ptr);
 }
 
+int usb_mmap(uintptr_t* vaddr, uintptr_t* paddr, int len, bool is_dev)
+{
+    return naive_mmap(vaddr, paddr, len, false);
+}
+
 int usb_mem_data_pool_init(){
     int rc, count;
     uintptr_t phy_addr, vir_addr;
@@ -73,7 +78,7 @@ int usb_mem_data_pool_init(){
         vir_addr = USB_MEM_VIRADDR_ALLOC;
         usb_mem_data_pool.pages[count].vir_addr = vir_addr;
 
-        rc = naive_mmap(&vir_addr, &phy_addr, 4096, true);
+        rc = usb_mmap(&vir_addr, &phy_addr, 4096, true);
 
         if(rc != 0)
             goto mmap_error;

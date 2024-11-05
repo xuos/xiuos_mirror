@@ -854,7 +854,7 @@ int usbh_initialize(uint32_t id, struct usbh_bus *usb)
     vaddr = USB_MEM_VIRADDR_ALLOC;
     paddr = 0;
     usb->ep0_request_buffer = (uint8_t *)vaddr;
-    rc = naive_mmap(&vaddr, &paddr, CONFIG_USBHOST_REQUEST_BUFFER_LEN, true);
+    rc = usb_mmap(&vaddr, &paddr, CONFIG_USBHOST_REQUEST_BUFFER_LEN, true);
     if(rc != 0){
         USB_LOG_ERR("ep0_request_buffer allocate error, ret: %d\n", rc);
         return -ENOMEM;

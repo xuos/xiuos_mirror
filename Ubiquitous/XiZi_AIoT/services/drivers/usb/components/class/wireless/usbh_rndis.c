@@ -294,7 +294,7 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
     vaddr = USB_MEM_VIRADDR_ALLOC;
     paddr = 0;
     g_rndis_buf = (uint8_t *)vaddr;
-    ret = naive_mmap(&vaddr, &paddr, 4096, true);
+    ret = usb_mmap(&vaddr, &paddr, 4096, true);
     if(ret != 0){
         USB_LOG_ERR("g_rndis_buf allocate error, ret: %d\n", ret);
         return -ENOMEM;
@@ -305,7 +305,7 @@ static int usbh_rndis_connect(struct usbh_hubport *hport, uint8_t intf)
     vaddr = USB_MEM_VIRADDR_ALLOC;
     paddr = 0;
     g_rndis_keepalive_buf = (uint8_t *)vaddr;
-    ret = naive_mmap(&vaddr, &paddr, 4096, true);
+    ret = usb_mmap(&vaddr, &paddr, 4096, true);
     if(ret != 0){
         USB_LOG_ERR("g_rndis_keepalive_buf allocate error, ret: %d\n", ret);
         return -ENOMEM;

@@ -340,7 +340,7 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
     vaddr = USB_MEM_VIRADDR_ALLOC;
     paddr = 0;
     hub->g_hub_buf = (uint8_t *)vaddr;
-    rc = naive_mmap(&vaddr, &paddr, 32, true);
+    rc = usb_mmap(&vaddr, &paddr, 32, true);
     if(rc != 0){
         USB_LOG_ERR("g_hub_buf allocate error, ret: %d\n", rc);
         return -ENOMEM;

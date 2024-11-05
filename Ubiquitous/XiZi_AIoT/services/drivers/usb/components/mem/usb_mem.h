@@ -40,6 +40,7 @@ extern uintptr_t usb_mem_base_viraddr;
 void *usb_hc_malloc(size_t size);
 void usb_hc_free();
 void *usb_hc_malloc_align(size_t align, size_t size);
+int usb_mmap(uintptr_t* vaddr, uintptr_t* paddr, int len, bool is_dev);
 
 #define usb_malloc(size)                    usb_hc_malloc(size)
 #define usb_free(ptr)                       usb_hc_free(ptr)
